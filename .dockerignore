@@ -1,0 +1,6 @@
+.git/
+__pycache__/
+*.pyc
+docs/
+LAUNCH_KIT.md
+.env
