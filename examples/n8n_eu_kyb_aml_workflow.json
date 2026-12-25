@@ -1,0 +1,137 @@
+{
+  "name": "EU KYB, Peppol E-Invoicing & Global AML Screening (3 Apify Actors)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "1",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            { "name": "companyName", "value": "Qonto" },
+            { "name": "euVatNumber", "value": "FR10819489626" }
+          ]
+        }
+      },
+      "id": "2",
+      "name": "Set Supplier Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/bitmap~france-company-kyb-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_TOKEN" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ query: $json.companyName, maxResults: 1, includeBodacc: true }) }}"
+      },
+      "id": "3",
+      "name": "1. France KYB & BODACC",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 140]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/bitmap~eu-vies-peppol-lei-kyb-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_TOKEN" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ vatNumbers: [$json.euVatNumber], includePeppol: true, includeGleifLei: true }) }}"
+      },
+      "id": "4",
+      "name": "2. EU VIES + Peppol + LEI",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/bitmap~aml-sanctions-screening-mcp/run-sync-get-dataset-items",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            { "name": "Authorization", "value": "Bearer YOUR_APIFY_TOKEN" },
+            { "name": "Content-Type", "value": "application/json" }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ names: [$json.companyName], entityType: 'company', minMatchScore: 0.82 }) }}"
+      },
+      "id": "5",
+      "name": "3. AML Sanctions Screen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [680, 460]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition"
+      },
+      "id": "6",
+      "name": "Merge Results",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [940, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $('3. AML Sanctions Screen').first().json.verdict }}",
+              "operation": "equals",
+              "value2": "CLEAR"
+            }
+          ]
+        }
+      },
+      "id": "7",
+      "name": "Compliance Gate (AML CLEAR?)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1160, 300]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": { "main": [[{ "node": "Set Supplier Input", "type": "main", "index": 0 }]] },
+    "Set Supplier Input": {
+      "main": [
+        [
+          { "node": "1. France KYB & BODACC", "type": "main", "index": 0 },
+          { "node": "2. EU VIES + Peppol + LEI", "type": "main", "index": 0 },
+          { "node": "3. AML Sanctions Screen", "type": "main", "index": 0 }
+        ]
+      ]
+    },
+    "1. France KYB & BODACC": { "main": [[{ "node": "Merge Results", "type": "main", "index": 0 }]] },
+    "2. EU VIES + Peppol + LEI": { "main": [[{ "node": "Merge Results", "type": "main", "index": 1 }]] },
+    "3. AML Sanctions Screen": { "main": [[{ "node": "Compliance Gate (AML CLEAR?)", "type": "main", "index": 0 }]] },
+    "Merge Results": { "main": [[{ "node": "Compliance Gate (AML CLEAR?)", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" }
+}
