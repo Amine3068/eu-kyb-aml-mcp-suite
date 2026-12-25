@@ -1,11 +1,14 @@
 # EU KYB, Peppol E-Invoicing & Global AML Sanctions MCP Suite
 
+[![Live Storefront](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-0EA5E9?style=flat-square)](https://amine3068.github.io/eu-kyb-aml-mcp-suite/)
 [![Apify Actor #1](https://img.shields.io/badge/Apify-France%20KYB%20%2B%20BODACC-2563EB?style=flat-square)](https://apify.com/bitmap/france-company-kyb-mcp)
 [![Apify Actor #2](https://img.shields.io/badge/Apify-EU%20VIES%20%2B%20Peppol%20%2B%20LEI-10B981?style=flat-square)](https://apify.com/bitmap/eu-vies-peppol-lei-kyb-mcp)
 [![Apify Actor #3](https://img.shields.io/badge/Apify-AML%20Sanctions%20Screening-F97316?style=flat-square)](https://apify.com/bitmap/aml-sanctions-screening-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate?style=flat-square)](LICENSE)
 
-Production-ready starter kit connecting **Claude Desktop**, **Cursor**, **n8n**, and **Python** agents to **3 fast, HTTP-only Apify Actors** backed directly by official US, EU, UN, and French government open registries.
+> **Live Interactive Storefront & Cost Calculator:** https://amine3068.github.io/eu-kyb-aml-mcp-suite/
+
+Production-ready **MCP server & starter kit** connecting **Claude Desktop**, **Cursor**, **n8n**, and **Python** agents to **3 fast, HTTP-only Apify Actors** backed directly by official US, EU, UN, and French government open registries.
 
 - **Zero API keys** for underlying registries
 - **Zero headless browser overhead** (runs in `3–9 s` with compact `< 2 KB` JSON payloads)
@@ -42,7 +45,7 @@ flowchart LR
 
 ## Quick Start
 
-### 1. Claude Desktop / Cursor (MCP)
+### Option A — Remote Apify MCP Endpoint (Zero Install)
 
 Copy [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json) into your MCP config:
 - **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
@@ -59,7 +62,17 @@ Copy [`examples/claude_desktop_config.json`](examples/claude_desktop_config.json
 }
 ```
 
-### 2. Python End-to-End Pipeline
+### Option B — Local Installable Python MCP Server (`mcp_server.py`)
+
+```bash
+pip install git+https://github.com/Amine3068/eu-kyb-aml-mcp-suite.git
+export APIFY_TOKEN="your_token"
+eu-kyb-aml-mcp
+```
+
+Exposes 3 native MCP tools: `france_company_kyb`, `eu_vies_peppol_lei_kyb`, and `aml_sanctions_screen`.
+
+### Option C — Python End-to-End Pipeline
 
 ```bash
 pip install apify-client
@@ -69,9 +82,9 @@ python examples/kyb_aml_pipeline.py --company "Qonto" --vat "FR10819489626"
 python examples/kyb_aml_pipeline.py --dry-run
 ```
 
-### 3. n8n Workflow (One-Click Import)
+### Option D — n8n Workflow (One-Click Import)
 
-Import [`examples/n8n_eu_kyb_aml_workflow.json`](examples/n8n_eu_kyb_aml_workflow.json) into n8n, plug in your Apify HTTP Header/API token, and automate vendor onboarding with an automatic `CLEAR` vs `REVIEW_REQUIRED` compliance gate.
+Import [`examples/n8n_eu_kyb_aml_workflow.json`](examples/n8n_eu_kyb_aml_workflow.json) into n8n, plug in your Apify token, and automate vendor onboarding with an automatic `CLEAR` vs `REVIEW_REQUIRED` compliance gate.
 
 ---
 
