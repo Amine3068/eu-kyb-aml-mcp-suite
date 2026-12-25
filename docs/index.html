@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EU KYB, Peppol E-Invoicing &amp; Global AML Sanctions MCP Suite | BITMAP</title>
+  <meta name="description" content="HTTP-only EU KYB, France SIRENE & BODACC solvency, EU-27 VIES VAT + OpenPeppol + GLEIF LEI, and live OFAC/EU/UN AML sanctions screening for AI agents (MCP), n8n, and Python. $0.014 full check." />
+  <link rel="canonical" href="https://amine3068.github.io/eu-kyb-aml-mcp-suite/" />
+  <meta property="og:title" content="EU KYB, Peppol E-Invoicing &amp; Global AML Sanctions MCP Suite" />
+  <meta property="og:description" content="3 production HTTP-only MCP tools backed by official US, EU, UN & French registries. 3–9s live responses, <2KB JSON, $0.014 full supplier check." />
+  <meta property="og:url" content="https://amine3068.github.io/eu-kyb-aml-mcp-suite/" />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "EU KYB, Peppol E-Invoicing & Global AML Sanctions MCP Suite",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Cross-platform",
+    "url": "https://amine3068.github.io/eu-kyb-aml-mcp-suite/",
+    "offers": {
+      "@type": "Offer",
+      "price": "0.014",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "BITMAP",
+      "url": "https://apify.com/bitmap"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --bg-card: #111b2e;
+      --bg-code: #080d17;
+      --border: #1e2d4a;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f97316;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #162442 0%, var(--bg) 45%);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 64px;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; color: #fff; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
+    nav { display: flex; gap: 18px; font-size: 0.92rem; color: var(--muted); }
+    nav a { color: var(--muted); }
+    nav a:hover { color: #fff; text-decoration: none; }
+    .hero { padding: 56px 0 36px; text-align: center; }
+    .pill {
+      display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 0.8rem;
+      border: 1px solid rgba(56,189,248,0.35); background: rgba(56,189,248,0.1); color: var(--blue);
+      margin-bottom: 18px; font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.15; font-weight: 800;
+      letter-spacing: -0.025em; margin-bottom: 16px; color: #fff;
+    }
+    .hero p { max-width: 720px; margin: 0 auto 28px; color: var(--muted); font-size: 1.08rem; }
+    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
+      border-radius: 10px; font-weight: 600; font-size: 0.95rem; transition: transform 0.12s, opacity 0.12s;
+      cursor: pointer; border: 1px solid transparent;
+    }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; opacity: 0.95; }
+    .btn-primary { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; }
+    .btn-secondary { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .metrics {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px; margin: 36px 0 48px;
+    }
+    .metric {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; text-align: center;
+    }
+    .metric strong { display: block; font-size: 1.55rem; color: #fff; font-weight: 800; }
+    .metric span { font-size: 0.85rem; color: var(--muted); }
+    section { margin: 52px 0; }
+    h2 { font-size: 1.65rem; color: #fff; margin-bottom: 8px; letter-spacing: -0.015em; }
+    .section-sub { color: var(--muted); margin-bottom: 24px; font-size: 0.98rem; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .card.a1::before { background: linear-gradient(90deg, #2563eb, #38bdf8, #f59e0b); }
+    .card.a2::before { background: linear-gradient(90deg, #059669, #34d399); }
+    .card.a3::before { background: linear-gradient(90deg, #ea580c, #fb923c); }
+    .card-tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .a1 .card-tag { color: var(--blue); }
+    .a2 .card-tag { color: var(--emerald); }
+    .a3 .card-tag { color: var(--amber); }
+    .card h3 { font-size: 1.2rem; color: #fff; margin-bottom: 10px; }
+    .card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
+    .card ul { list-style: none; margin-bottom: 20px; font-size: 0.88rem; color: #cbd5e1; }
+    .card li { padding: 3px 0; }
+    .card li::before { content: "✓ "; color: var(--emerald); font-weight: 700; }
+    .card-foot {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      border-top: 1px solid var(--border); padding-top: 14px; font-size: 0.9rem;
+    }
+    .price { font-weight: 800; color: #fff; }
+    .price small { color: var(--muted); font-weight: 500; }
+    .panel {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .tab {
+      background: var(--bg-code); color: var(--muted); border: 1px solid var(--border);
+      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+    }
+    .tab.active { background: #1d3557; color: #fff; border-color: var(--blue); }
+    .code-wrap { position: relative; }
+    pre {
+      background: var(--bg-code); border: 1px solid var(--border); border-radius: 10px;
+      padding: 18px; overflow-x: auto; font-size: 0.84rem; line-height: 1.5;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #dbeafe;
+    }
+    .copy-btn {
+      position: absolute; top: 10px; right: 10px; background: #1e293b; color: #e2e8f0;
+      border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer;
+    }
+    .copy-btn:hover { background: #334155; }
+    .calc-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }
+    @media (max-width: 720px) { .calc-grid { grid-template-columns: 1fr; } }
+    input[type="range"] { width: 100%; accent-color: var(--blue); margin: 14px 0; cursor: pointer; }
+    .calc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .calc-box {
+      background: var(--bg-code); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
+    }
+    .calc-box label { display: block; font-size: 0.78rem; color: var(--muted); }
+    .calc-box strong { font-size: 1.35rem; color: #fff; }
+    .calc-box.save strong { color: var(--emerald); }
+    footer {
+      margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+      font-size: 0.85rem; color: var(--muted);
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand"><span class="brand-dot"></span>BITMAP · EU KYB &amp; AML MCP</div>
+      <nav>
+        <a href="#actors">Actors</a>
+        <a href="#outputs">Live Outputs</a>
+        <a href="#calculator">Pricing Calculator</a>
+        <a href="#quickstart">Quick Start</a>
+        <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <span class="pill">Live on Apify Store · HTTP-Only · MCP-Ready · MIT Starter Kit</span>
+        <h1>EU KYB, Peppol E-Invoicing &amp;<br />Global AML Sanctions for AI Agents</h1>
+        <p>Three fast, stateless microservices backed directly by official US, EU, UN, and French government open registries. Zero headless browsers, zero registry API keys, compact &lt;2 KB JSON payloads.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://apify.com/bitmap" target="_blank" rel="noopener">Explore Suite on Apify Store →</a>
+          <a class="btn btn-secondary" href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">View GitHub Starter Kit (MIT)</a>
+        </div>
+      </section>
+
+      <div class="metrics">
+        <div class="metric"><strong>3–9 s</strong><span>Live Cloud Response</span></div>
+        <div class="metric"><strong>28,652+</strong><span>Official Watchlist Entries</span></div>
+        <div class="metric"><strong>EU-27 + XI</strong><span>VIES, Peppol &amp; LEI Coverage</span></div>
+        <div class="metric"><strong>$0.014</strong><span>Full 3-Layer Supplier Check</span></div>
+      </div>
+
+      <section id="actors">
+        <h2>Three Complementary Compliance Actors</h2>
+        <p class="section-sub">Use individually or chain all 3 in Claude Desktop, Cursor, n8n, or Python. Platform compute costs are included free with zero actor-start fee.</p>
+        <div class="cards">
+          <article class="card a1">
+            <div>
+              <div class="card-tag">Step 1 · France KYB &amp; Solvency</div>
+              <h3>France Company KYB, BODACC &amp; E-Invoicing 2027</h3>
+              <p>Direct enrichment from INSEE SIRENE (api.gouv.fr) and DILA BODACC legal notices.</p>
+              <ul>
+                <li>SIREN, SIRET &amp; computed TVA intracom</li>
+                <li>Top 5 directors, size tier &amp; latest revenue</li>
+                <li>BODACC insolvency risk (LOW → CLOSED)</li>
+                <li>Facturation Électronique 2026/2027 phase</li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <span class="price">$0.005 <small>/ company</small></span>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/bitmap/france-company-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+            </div>
+          </article>
+
+          <article class="card a2">
+            <div>
+              <div class="card-tag">Step 2 · Pan-European Verification</div>
+              <h3>EU VAT (VIES), Peppol E-Invoicing &amp; GLEIF LEI</h3>
+              <p>Combines 4 official EU &amp; global registries with country-scoped LEI matching.</p>
+              <ul>
+                <li>Live VIES check + official audit proof ID</li>
+                <li>OpenPeppol participant ID &amp; BIS Billing 3.0</li>
+                <li>GLEIF LEI status &amp; SWIFT BIC codes</li>
+                <li>EU-27 2026–2030 compliance verdict</li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <span class="price">$0.004 <small>/ entity</small></span>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/bitmap/eu-vies-peppol-lei-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+            </div>
+          </article>
+
+          <article class="card a3">
+            <div>
+              <div class="card-tag">Step 3 · Global Sanctions Screening</div>
+              <h3>Global AML Sanctions: OFAC, EU FSF, UN &amp; FR</h3>
+              <p>Real-time batch screening (up to 200 names) fetched fresh on every run.</p>
+              <ul>
+                <li>US OFAC SDN (+ALT): 19,635+ entries</li>
+                <li>EU FSF (8,009+) &amp; UN SC (1,008+)</li>
+                <li>Unicode + Soundex + compound matching</li>
+                <li>Zero false positives on clean brands (Qonto)</li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <span class="price">$0.005 <small>/ entity</small></span>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/bitmap/aml-sanctions-screening-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="outputs">
+        <h2>Verified Live Cloud Outputs</h2>
+        <p class="section-sub">Actual trimmed JSON records captured from Apify Cloud verification runs (Build 0.0.1).</p>
+        <div class="panel">
+          <div class="tabs" role="tablist">
+            <button class="tab active" onclick="showTab('out', 'o1', this)">France KYB (Qonto)</button>
+            <button class="tab" onclick="showTab('out', 'o2', this)">EU VIES + Peppol + LEI (BE &amp; FR)</button>
+            <button class="tab" onclick="showTab('out', 'o3', this)">AML Sanctions (Sberbank / Qonto)</button>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyPre(this)">Copy</button>
+            <pre id="o1">{
+  "siren": "819489626",
+  "tva_intracom": "FR10819489626",
+  "legal_name": "QONTO (QONTO)",
+  "status": "ACTIVE",
+  "company_size_category": "ETI",
+  "e_invoicing_france": {
+    "phase": "PHASE_1_MANDATORY_EMISSION_LIVE_2026_09",
+    "mandatory_reception": true,
+    "mandatory_emission_date": "2026-09-01"
+  },
+  "bodacc_solvency": {
+    "solvency_risk": "LOW",
+    "notices_fetched": 10,
+    "insolvency_notices_count": 0
+  }
+}</pre>
+            <pre id="o2" class="hidden">[
+  {
+    "vat_number": "BE0202239951",
+    "vies": { "is_valid": true, "vies_status": "OK", "company_name": "SA DPU PROXIMUS" },
+    "peppol": { "peppol_ready": true, "primary_participant_id": "0208:0202239951" },
+    "gleif": { "lei": "549300CWRXC5EP004533", "jurisdiction": "BE", "bic_codes": [] },
+    "e_invoicing_mandate": { "compliance_verdict": "COMPLIANT_PEPPOL_READY", "b2b_status": "LIVE_2026_01" }
+  },
+  {
+    "vat_number": "FR10819489626",
+    "vies": { "is_valid": true, "vies_status": "OK", "company_name": "SAS Qonto" },
+    "peppol": { "peppol_ready": true, "primary_participant_id": "0225:819489626" },
+    "gleif": { "lei": "969500OQW41JH71ZPA06", "bic_codes": ["QNTOFRP1XXX"] },
+    "e_invoicing_mandate": { "compliance_verdict": "COMPLIANT_PEPPOL_READY" }
+  }
+]</pre>
+            <pre id="o3" class="hidden">[
+  {
+    "query_name": "Sberbank",
+    "verdict": "HIGH_CONFIDENCE_MATCH",
+    "risk_level": "HIGH",
+    "best_score": 1.0,
+    "top_match": { "source": "US_OFAC_SDN", "ref_id": "OFAC-17018", "matched_name": "PJSC SBERBANK" }
+  },
+  {
+    "query_name": "Qonto",
+    "verdict": "CLEAR",
+    "risk_level": "LOW",
+    "best_score": 0.0,
+    "lists_checked": ["US_OFAC_SDN", "EU_FSF", "UN_SC"]
+  }
+]</pre>
+          </div>
+        </div>
+      </section>
+
+      <section id="calculator">
+        <h2>Monthly Cost Savings Calculator</h2>
+        <p class="section-sub">Compare running all 3 compliance checks per supplier ($0.014 base Pay-Per-Event) against a typical $0.80/check legacy enterprise KYB+AML API.</p>
+        <div class="panel calc-grid">
+          <div>
+            <label for="volume" style="color:#fff;font-weight:700">Suppliers / entities checked per month: <span id="volLabel" style="color:var(--blue)">2,000</span></label>
+            <input id="volume" type="range" min="100" max="50000" step="100" value="2000" oninput="updateCalc()" />
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted)">
+              <span>100</span><span>10,000</span><span>25,000</span><span>50,000</span>
+            </div>
+            <p style="margin-top:12px;font-size:0.85rem;color:var(--muted)">Includes France SIRENE/BODACC + EU VIES/Peppol/LEI + 28,600+ AML sanctions entries. Apify Store Gold tier lowers full 3-layer cost to <strong>$0.0098/entity</strong>.</p>
+          </div>
+          <div class="calc-stats">
+            <div class="calc-box"><label>Legacy KYB API ($0.80)</label><strong id="legacyCost">$1,600</strong></div>
+            <div class="calc-box"><label>BITMAP Suite ($0.014)</label><strong id="suiteCost">$28.00</strong></div>
+            <div class="calc-box save" style="grid-column:1 / -1"><label>Estimated Monthly Savings</label><strong id="savingsCost">$1,572 / mo (98.3%)</strong></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <h2>Quick Start (Under 2 Minutes)</h2>
+        <p class="section-sub">Plug directly into Claude Desktop, Cursor, Python, cURL, or import our 1-click n8n workflow.</p>
+        <div class="panel">
+          <div class="tabs">
+            <button class="tab active" onclick="showTab('qs', 'q1', this)">Claude / Cursor MCP</button>
+            <button class="tab" onclick="showTab('qs', 'q2', this)">Installable Python MCP</button>
+            <button class="tab" onclick="showTab('qs', 'q3', this)">Python SDK</button>
+            <button class="tab" onclick="showTab('qs', 'q4', this)">cURL</button>
+            <button class="tab" onclick="showTab('qs', 'q5', this)">n8n Workflow</button>
+          </div>
+          <div class="code-wrap">
+            <button class="copy-btn" onclick="copyPre(this)">Copy</button>
+            <pre id="q1">{
+  "mcpServers": {
+    "apify": {
+      "command": "npx",
+      "args": ["mcp-remote", "https://mcp.apify.com"]
+    }
+  }
+}</pre>
+            <pre id="q2" class="hidden">git clone https://github.com/Amine3068/eu-kyb-aml-mcp-suite.git
+cd eu-kyb-aml-mcp-suite
+pip install .
+export APIFY_TOKEN="YOUR_APIFY_TOKEN"
+eu-kyb-aml-mcp</pre>
+            <pre id="q3" class="hidden">from apify_client import ApifyClient
+
+client = ApifyClient("YOUR_APIFY_TOKEN")
+run = client.actor("bitmap/eu-vies-peppol-lei-kyb-mcp").call(
+    run_input={"vatNumbers": ["BE0202239951", "FR10819489626"], "includePeppol": True, "includeGleifLei": True}
+)
+for item in client.dataset(run["defaultDatasetId"]).iterate_items():
+    print(item["vat_number"], item["peppol"]["primary_participant_id"], item["gleif"]["lei"])</pre>
+            <pre id="q4" class="hidden">curl -X POST "https://api.apify.com/v2/acts/bitmap~aml-sanctions-screening-mcp/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"names":["Sberbank","Qonto","Aerocaribbean Airlines"]}'</pre>
+            <pre id="q5" class="hidden"># Download and import directly into n8n (Workflows -> Import from File):
+https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_eu_kyb_aml_workflow.json</pre>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>© 2026 BITMAP · Built on official public registries (INSEE SIRENE, DILA BODACC, EC VIES, OpenPeppol, GLEIF, US OFAC, EU FSF, UN SC).</span>
+      <span><a href="https://apify.com/bitmap" target="_blank" rel="noopener">Apify Profile</a> · <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub (MIT)</a></span>
+    </footer>
+  </div>
+
+  <script>
+    function showTab(group, id, btn) {
+      const panel = btn.closest('.panel');
+      panel.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+      panel.querySelectorAll('pre').forEach(p => p.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function copyPre(btn) {
+      const pre = Array.from(btn.parentElement.querySelectorAll('pre')).find(p => !p.classList.contains('hidden'));
+      if (!pre) return;
+      navigator.clipboard.writeText(pre.innerText).then(() => {
+        const old = btn.innerText;
+        btn.innerText = 'Copied!';
+        setTimeout(() => { btn.innerText = old; }, 1400);
+      });
+    }
+    function updateCalc() {
+      const vol = Number(document.getElementById('volume').value);
+      const legacy = vol * 0.80;
+      const suite = vol * 0.014;
+      const saved = legacy - suite;
+      const fmt = n => '$' + n.toLocaleString('en-US', { minimumFractionDigits: n < 100 ? 2 : 0, maximumFractionDigits: n < 100 ? 2 : 0 });
+      document.getElementById('volLabel').innerText = vol.toLocaleString('en-US');
+      document.getElementById('legacyCost').innerText = fmt(legacy);
+      document.getElementById('suiteCost').innerText = fmt(suite);
+      document.getElementById('savingsCost').innerText = fmt(saved) + ' / mo (98.3%)';
+    }
+    updateCalc();
+  </script>
+</body>
+</html>
