@@ -1,0 +1,79 @@
+name: CI & Publish MCP Registry
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package
+        run: pip install --no-cache-dir .
+
+      - name: Validate JSON manifests & n8n workflow
+        run: |
+          python -c "import json; json.load(open('server.json')); json.load(open('glama.json')); json.load(open('examples/claude_desktop_config.json')); json.load(open('examples/n8n_eu_kyb_aml_workflow.json')); print('MANIFESTS_OK')"
+
+      - name: Run Python pipeline dry-run
+        run: python examples/kyb_aml_pipeline.py --dry-run
+
+      - name: Verify live MCP stdio handshake & tools/list
+        run: python tests/test_mcp_handshake.py
+
+  publish-mcp-registry:
+    needs: ci
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Determine image tags
+        id: meta
+        run: |
+          VERSION=$(python3 -c "import json; print(json.load(open('server.json'))['version'])")
+          IMAGE="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push OCI image to GHCR
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.version }}
+            ${{ steps.meta.outputs.image }}:latest
+
+      - name: Install official mcp-publisher CLI
+        run: |
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar -xz
+          sudo mv mcp-publisher /usr/local/bin/mcp-publisher
+          mcp-publisher --version || true
+
+      - name: Validate server.json with mcp-publisher
+        run: mcp-publisher validate
+
+      - name: Authenticate via GitHub OIDC and publish to Official MCP Registry
+        run: |
+          mcp-publisher login github-oidc
+          mcp-publisher publish
