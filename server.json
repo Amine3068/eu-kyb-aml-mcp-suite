@@ -12,7 +12,6 @@
     {
       "registryType": "oci",
       "identifier": "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.2.0",
-      "version": "0.2.0",
       "runtimeHint": "docker",
       "transport": {
         "type": "stdio"
