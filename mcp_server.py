@@ -95,11 +95,13 @@ async def aml_sanctions_screen(
     entity_type: str = "all",
     min_match_score: float = 0.82,
     max_matches_per_entity: int = 5,
+    include_france_gel: bool = False,
 ) -> str:
-    """Screen up to 200 person or company names across 28,600+ official AML sanctions entries.
+    """Screen up to 200 person or company names across 4 live official AML sanctions lists.
 
     Checks live US OFAC SDN (+ALT), EU Financial Sanctions (FSF), UN Security Council,
-    and France DG Tresor (graceful fallback) with Unicode + Soundex fuzzy matching.
+    and 2026 UK FCDO Unified Sanctions List (plus optional France DG Tresor) with
+    Unicode + Soundex fuzzy matching.
     """
     payload = {
         "names": names[:200],
@@ -109,7 +111,8 @@ async def aml_sanctions_screen(
         "includeOfac": True,
         "includeEuFsf": True,
         "includeUn": True,
-        "includeFranceGel": True,
+        "includeUkFcdo": True,
+        "includeFranceGel": bool(include_france_gel),
     }
     items = await _run_actor("bitmap~aml-sanctions-screening-mcp", payload, timeout=120.0)
     return json.dumps(items, ensure_ascii=False, indent=2)
