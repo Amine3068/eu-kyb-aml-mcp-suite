@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://amine3068.github.io/eu-kyb-aml-mcp-suite/sitemap.xml
