@@ -1,0 +1,84 @@
+"""Real stdio JSON-RPC MCP handshake & tools/list test (zero APIFY_TOKEN required)."""
+
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+EXPECTED_TOOLS = {
+    "france_company_kyb",
+    "eu_vies_peppol_lei_kyb",
+    "aml_sanctions_screen",
+}
+
+
+def send_msg(proc: subprocess.Popen[str], obj: dict) -> None:
+    assert proc.stdin is not None
+    proc.stdin.write(json.dumps(obj) + "\n")
+    proc.stdin.flush()
+
+
+def read_response(proc: subprocess.Popen[str], target_id: int) -> dict:
+    assert proc.stdout is not None
+    while True:
+        line = proc.stdout.readline()
+        if not line:
+            stderr = proc.stderr.read() if proc.stderr else ""
+            raise RuntimeError(f"MCP server exited before responding to id={target_id}. stderr={stderr}")
+        line = line.strip()
+        if not line:
+            continue
+        msg = json.loads(line)
+        if msg.get("id") == target_id:
+            return msg
+
+
+def main() -> None:
+    server_script = Path(__file__).resolve().parent.parent / "mcp_server.py"
+    proc = subprocess.Popen(
+        [sys.executable, str(server_script)],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        bufsize=1,
+    )
+    try:
+        send_msg(
+            proc,
+            {
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2024-11-05",
+                    "capabilities": {},
+                    "clientInfo": {"name": "ci-handshake-test", "version": "1.0.0"},
+                },
+            },
+        )
+        init_resp = read_response(proc, 1)
+        assert "result" in init_resp, f"Bad initialize response: {init_resp}"
+
+        send_msg(proc, {"jsonrpc": "2.0", "method": "notifications/initialized"})
+        send_msg(proc, {"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
+        tools_resp = read_response(proc, 2)
+        tools = tools_resp.get("result", {}).get("tools", [])
+        tool_names = {t.get("name") for t in tools}
+        missing = EXPECTED_TOOLS - tool_names
+        assert not missing, f"Missing expected MCP tools: {missing}; got {tool_names}"
+        for t in tools:
+            assert isinstance(t.get("inputSchema"), dict), f"Tool {t.get('name')} lacks inputSchema"
+        print(f"MCP_HANDSHAKE_OK tools={sorted(tool_names)}")
+    finally:
+        proc.terminate()
+        try:
+            proc.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+
+
+if __name__ == "__main__":
+    main()
