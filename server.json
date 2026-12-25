@@ -1,0 +1,30 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Amine3068/eu-kyb-aml-mcp-suite",
+  "title": "EU KYB, Peppol E-Invoicing & Global AML Sanctions MCP",
+  "description": "HTTP-only EU KYB (SIRENE/BODACC, VIES/Peppol/LEI) and 4-list AML sanctions screening MCP server.",
+  "version": "0.2.0",
+  "repository": {
+    "url": "https://github.com/Amine3068/eu-kyb-aml-mcp-suite",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "oci",
+      "identifier": "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.2.0",
+      "version": "0.2.0",
+      "runtimeHint": "docker",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "APIFY_TOKEN",
+          "description": "Apify API token for calling the 3 EU KYB & AML Actors",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
