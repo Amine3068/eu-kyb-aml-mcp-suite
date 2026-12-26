@@ -1,6 +1,7 @@
 # EU KYB, Peppol E-Invoicing & 4-List AML Sanctions MCP Suite
 
 [![CI & MCP Publish](https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/ci-and-publish-mcp.yml/badge.svg)](https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions)
+[![Amine3068/eu-kyb-aml-mcp-suite MCP server](https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite/badges/score.svg)](https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite)
 [![Live Storefront](https://img.shields.io/badge/Live%20Demo-Playground%20%26%20Calc-0EA5E9?style=flat-square)](https://amine3068.github.io/eu-kyb-aml-mcp-suite/)
 [![Apify Actor #1](https://img.shields.io/badge/Apify-France%20KYB%20%2B%20BODACC-2563EB?style=flat-square)](https://apify.com/bitmap/france-company-kyb-mcp)
 [![Apify Actor #2](https://img.shields.io/badge/Apify-EU%20VIES%20%2B%20Peppol%20%2B%20LEI-10B981?style=flat-square)](https://apify.com/bitmap/eu-vies-peppol-lei-kyb-mcp)
@@ -96,6 +97,12 @@ python examples/kyb_aml_pipeline.py --dry-run
 One-click n8n workflow: [`examples/n8n_eu_kyb_aml_workflow.json`](examples/n8n_eu_kyb_aml_workflow.json).
 
 ---
+
+## Glama MCP Registry & Quality Score
+
+Browse tool definitions, inspect quality scores (`aml_sanctions_screen` **A**, `eu_vies_peppol_lei_kyb` **B**), or test online via [Glama MCP Directory](https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite):
+
+[![eu-kyb-aml-mcp-suite MCP server](https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite/badge)](https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite)
 
 ## Legal & Data Sources
 
