@@ -17,7 +17,7 @@
     "name": "EU KYB, Peppol E-Invoicing & 4-List AML Sanctions MCP Suite",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Cross-platform",
-    "softwareVersion": "0.2.0",
+    "softwareVersion": "0.3.0",
     "url": "https://amine3068.github.io/eu-kyb-aml-mcp-suite/",
     "offers": {
       "@type": "Offer",
@@ -174,7 +174,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand"><span class="brand-dot"></span>BITMAP · EU KYB &amp; AML MCP v0.2.0</div>
+      <div class="brand"><span class="brand-dot"></span>BITMAP · EU KYB &amp; AML MCP v0.3.0</div>
       <nav>
         <a href="#actors">Actors</a>
         <a href="#playground">Live Playground</a>
@@ -187,7 +187,7 @@
 
     <main>
       <section class="hero">
-        <span class="pill">v0.2.0 · 4-List AML (incl. 2026 UK FCDO) · OCI Docker · MCP Registry</span>
+        <span class="pill">v0.3.0 · 4-List AML (incl. 2026 UK FCDO) · OCI Docker · MCP Registry</span>
         <div class="badges">
           <img alt="CI" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/ci-and-publish-mcp.yml/badge.svg" />
           <img alt="GHCR OCI" src="https://img.shields.io/badge/GHCR-OCI%20Image-0EA5E9?style=flat-square" />
@@ -411,7 +411,7 @@
   "mcpServers": {
     "eu-kyb-aml": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.2.0"],
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.3.0"],
       "env": { "APIFY_TOKEN": "YOUR_APIFY_TOKEN" }
     }
   }
