@@ -68,7 +68,7 @@ flowchart LR
   "mcpServers": {
     "eu-kyb-aml": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.2.0"],
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.3.0"],
       "env": { "APIFY_TOKEN": "YOUR_APIFY_TOKEN" }
     }
   }
@@ -83,7 +83,7 @@ export APIFY_TOKEN="your_token"
 eu-kyb-aml-mcp
 ```
 
-Exposes 3 native MCP tools: `france_company_kyb`, `eu_vies_peppol_lei_kyb`, and `aml_sanctions_screen`.
+Exposes 3 native read-only MCP tools (`verb_noun` naming, 100% parameter schema docs, `ToolAnnotations`): `lookup_france_company_kyb`, `verify_eu_vat_peppol_lei`, and `screen_aml_sanctions`.
 
 ### Option D — Python Pipeline & n8n Workflow
 
