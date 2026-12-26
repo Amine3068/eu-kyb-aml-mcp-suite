@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "eu-kyb-aml-mcp-suite"
-version = "0.2.0"
+version = "0.3.0"
 description = "MCP server connecting AI agents to 3 HTTP-only EU KYB, Peppol e-invoicing & 4-list global AML sanctions Apify Actors."
 readme = "README.md"
 license = { text = "MIT" }
