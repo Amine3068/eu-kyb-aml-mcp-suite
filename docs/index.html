@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EU KYB, Peppol E-Invoicing &amp; 4-List AML Sanctions MCP Suite | BITMAP</title>
+  <title>EU KYB, Peppol E-Invoicing &amp; 4-List AML Sanctions MCP Suite | ComplyEU</title>
   <meta name="description" content="HTTP-only EU KYB (France SIRENE & BODACC), EU-27 VIES VAT + OpenPeppol + GLEIF LEI, and 4-list live AML sanctions screening (US OFAC, EU FSF, UN SC & 2026 UK FCDO) for AI agents (MCP), Docker, n8n & Python." />
   <link rel="canonical" href="https://amine3068.github.io/eu-kyb-aml-mcp-suite/" />
   <meta property="og:title" content="EU KYB, Peppol E-Invoicing &amp; 4-List AML Sanctions MCP Suite" />
@@ -17,7 +17,7 @@
     "name": "EU KYB, Peppol E-Invoicing & 4-List AML Sanctions MCP Suite",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Cross-platform",
-    "softwareVersion": "0.3.0",
+    "softwareVersion": "0.3.1",
     "url": "https://amine3068.github.io/eu-kyb-aml-mcp-suite/",
     "offers": {
       "@type": "Offer",
@@ -26,8 +26,8 @@
     },
     "author": {
       "@type": "Organization",
-      "name": "BITMAP",
-      "url": "https://apify.com/bitmap"
+      "name": "ComplyEU",
+      "url": "https://apify.com/comply-eu"
     }
   }
   </script>
@@ -174,7 +174,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand"><span class="brand-dot"></span>BITMAP · EU KYB &amp; AML MCP v0.3.0</div>
+      <div class="brand"><span class="brand-dot"></span>ComplyEU · EU KYB &amp; AML MCP v0.3.1</div>
       <nav>
         <a href="#actors">Actors</a>
         <a href="#playground">Live Playground</a>
@@ -187,7 +187,7 @@
 
     <main>
       <section class="hero">
-        <span class="pill">v0.3.0 · 4-List AML (incl. 2026 UK FCDO) · OCI Docker · MCP Registry</span>
+        <span class="pill">v0.3.1 · 4-List AML (incl. 2026 UK FCDO) · OCI Docker · MCP Registry</span>
         <div class="badges">
           <img alt="CI" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/ci-and-publish-mcp.yml/badge.svg" />
           <img alt="API Healthcheck" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/api-healthcheck.yml/badge.svg" />
@@ -197,7 +197,7 @@
         <h1>EU KYB, Peppol E-Invoicing &amp;<br />4-List AML Sanctions for AI Agents</h1>
         <p>Three fast, stateless microservices backed directly by official US, EU, UN, UK FCDO (2026), and French government open registries. Zero headless browsers, zero registry API keys, compact &lt;2 KB JSON payloads.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://apify.com/bitmap" target="_blank" rel="noopener">Explore Suite on Apify Store →</a>
+          <a class="btn btn-primary" href="https://apify.com/comply-eu" target="_blank" rel="noopener">Explore Suite on Apify Store →</a>
           <a class="btn btn-secondary" href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub &amp; Docker (MIT)</a>
         </div>
       </section>
@@ -227,7 +227,7 @@
             </div>
             <div class="card-foot">
               <span class="price">$0.005 <small>/ company</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/bitmap/france-company-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/france-company-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
             </div>
           </article>
 
@@ -245,7 +245,7 @@
             </div>
             <div class="card-foot">
               <span class="price">$0.004 <small>/ entity</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/bitmap/eu-vies-peppol-lei-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/eu-vies-peppol-lei-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
             </div>
           </article>
 
@@ -263,7 +263,7 @@
             </div>
             <div class="card-foot">
               <span class="price">$0.005 <small>/ entity</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/bitmap/aml-sanctions-screening-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/aml-sanctions-screening-mcp" target="_blank" rel="noopener">Try on Apify →</a>
             </div>
           </article>
         </div>
@@ -277,10 +277,10 @@
             <div class="pg-field">
               <label for="pgActor">Select Actor</label>
               <select id="pgActor" onchange="updatePlaygroundHint()">
-                <option value="bitmap~eu-supplier-kyb-aml-audit-mcp">★ 360° All-in-One Audit ($0.015)</option>
-                <option value="bitmap~france-company-kyb-mcp">1. France KYB &amp; BODACC ($0.005)</option>
-                <option value="bitmap~eu-vies-peppol-lei-kyb-mcp">2. EU VIES + Peppol + LEI ($0.004)</option>
-                <option value="bitmap~aml-sanctions-screening-mcp">3. 4-List AML Sanctions ($0.005)</option>
+                <option value="comply-eu~eu-supplier-kyb-aml-audit-mcp">★ 360° All-in-One Audit ($0.015)</option>
+                <option value="comply-eu~france-company-kyb-mcp">1. France KYB &amp; BODACC ($0.005)</option>
+                <option value="comply-eu~eu-vies-peppol-lei-kyb-mcp">2. EU VIES + Peppol + LEI ($0.004)</option>
+                <option value="comply-eu~aml-sanctions-screening-mcp">3. 4-List AML Sanctions ($0.005)</option>
               </select>
             </div>
             <div class="pg-field">
@@ -381,7 +381,7 @@
           </div>
           <div class="calc-stats">
             <div class="calc-box"><label>Legacy KYB API ($0.80)</label><strong id="legacyCost">$1,600</strong></div>
-            <div class="calc-box"><label>BITMAP Suite ($0.014)</label><strong id="suiteCost">$28.00</strong></div>
+            <div class="calc-box"><label>ComplyEU Suite ($0.014)</label><strong id="suiteCost">$28.00</strong></div>
             <div class="calc-box save" style="grid-column:1 / -1"><label>Estimated Monthly Savings</label><strong id="savingsCost">$1,572 / mo (98.3%)</strong></div>
           </div>
         </div>
@@ -413,7 +413,7 @@
   "mcpServers": {
     "eu-kyb-aml": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.3.0"],
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.3.1"],
       "env": { "APIFY_TOKEN": "YOUR_APIFY_TOKEN" }
     }
   }
@@ -426,12 +426,12 @@ eu-kyb-aml-mcp</pre>
             <pre id="q3" class="hidden">from apify_client import ApifyClient
 
 client = ApifyClient("YOUR_APIFY_TOKEN")
-run = client.actor("bitmap/eu-vies-peppol-lei-kyb-mcp").call(
+run = client.actor("comply-eu/eu-vies-peppol-lei-kyb-mcp").call(
     run_input={"vatNumbers": ["BE0202239951", "FR10819489626"], "includePeppol": True, "includeGleifLei": True}
 )
 for item in client.dataset(run["defaultDatasetId"]).iterate_items():
     print(item["vat_number"], item["peppol"]["primary_participant_id"], item["gleif"]["lei"])</pre>
-            <pre id="q4" class="hidden">curl -X POST "https://api.apify.com/v2/acts/bitmap~aml-sanctions-screening-mcp/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
+            <pre id="q4" class="hidden">curl -X POST "https://api.apify.com/v2/acts/comply-eu~aml-sanctions-screening-mcp/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"names":["Sberbank","Qonto","Aerocaribbean Airlines"]}'</pre>
             <pre id="q5" class="hidden"># Download and import directly into n8n (Workflows -> Import from File):
@@ -442,8 +442,8 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
     </main>
 
     <footer>
-      <span>© 2026 BITMAP · Official registries: INSEE SIRENE, DILA BODACC, EC VIES, OpenPeppol, GLEIF, US OFAC, EU FSF, UN SC, UK FCDO.</span>
-      <span><a href="https://apify.com/bitmap" target="_blank" rel="noopener">Apify Profile</a> · <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub (MIT)</a></span>
+      <span>© 2026 ComplyEU · Official registries: INSEE SIRENE, DILA BODACC, EC VIES, OpenPeppol, GLEIF, US OFAC, EU FSF, UN SC, UK FCDO.</span>
+      <span><a href="https://apify.com/comply-eu" target="_blank" rel="noopener">Apify Profile</a> · <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub (MIT)</a></span>
     </footer>
   </div>
 
