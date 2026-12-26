@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 EXPECTED_TOOLS = {
+    "audit_eu_supplier_360",
     "lookup_france_company_kyb",
     "verify_eu_vat_peppol_lei",
     "screen_aml_sanctions",
