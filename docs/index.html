@@ -190,6 +190,7 @@
         <span class="pill">v0.3.0 · 4-List AML (incl. 2026 UK FCDO) · OCI Docker · MCP Registry</span>
         <div class="badges">
           <img alt="CI" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/ci-and-publish-mcp.yml/badge.svg" />
+          <img alt="API Healthcheck" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/api-healthcheck.yml/badge.svg" />
           <img alt="GHCR OCI" src="https://img.shields.io/badge/GHCR-OCI%20Image-0EA5E9?style=flat-square" />
           <img alt="MCP Registry" src="https://img.shields.io/badge/MCP-Official%20Registry-8B5CF6?style=flat-square" />
         </div>
@@ -276,14 +277,15 @@
             <div class="pg-field">
               <label for="pgActor">Select Actor</label>
               <select id="pgActor" onchange="updatePlaygroundHint()">
+                <option value="bitmap~eu-supplier-kyb-aml-audit-mcp">★ 360° All-in-One Audit ($0.015)</option>
                 <option value="bitmap~france-company-kyb-mcp">1. France KYB &amp; BODACC ($0.005)</option>
                 <option value="bitmap~eu-vies-peppol-lei-kyb-mcp">2. EU VIES + Peppol + LEI ($0.004)</option>
                 <option value="bitmap~aml-sanctions-screening-mcp">3. 4-List AML Sanctions ($0.005)</option>
               </select>
             </div>
             <div class="pg-field">
-              <label id="pgQueryLabel" for="pgQuery">Company Name or SIREN</label>
-              <input id="pgQuery" type="text" value="Qonto" />
+              <label id="pgQueryLabel" for="pgQuery">Suppliers (names, SIRENs, or EU VATs, comma-separated)</label>
+              <input id="pgQuery" type="text" value="Qonto, BE0202239951, Sberbank" />
             </div>
             <div class="pg-field">
               <label for="pgToken">Apify API Token (client-side only)</label>
@@ -477,7 +479,10 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
       const actor = document.getElementById('pgActor').value;
       const lbl = document.getElementById('pgQueryLabel');
       const inp = document.getElementById('pgQuery');
-      if (actor.includes('france-company')) {
+      if (actor.includes('eu-supplier-kyb-aml-audit')) {
+        lbl.innerText = 'Suppliers (names, SIRENs, or EU VATs, comma-separated)';
+        inp.value = 'Qonto, BE0202239951, Sberbank';
+      } else if (actor.includes('france-company')) {
         lbl.innerText = 'Company Name or SIREN';
         inp.value = 'Qonto';
       } else if (actor.includes('eu-vies')) {
@@ -503,7 +508,9 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
         return;
       }
       let body;
-      if (actor.includes('france-company')) {
+      if (actor.includes('eu-supplier-kyb-aml-audit')) {
+        body = { suppliers: query.split(',').map(s => s.trim()).filter(Boolean), screenDirectorsAml: true };
+      } else if (actor.includes('france-company')) {
         body = { query, maxResults: 2, includeBodacc: true };
       } else if (actor.includes('eu-vies')) {
         body = { vatNumbers: query.split(',').map(s => s.trim()).filter(Boolean), includePeppol: true, includeGleifLei: true };
