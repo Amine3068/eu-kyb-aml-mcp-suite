@@ -1,4 +1,4 @@
-"""Installable Python MCP server exposing 3 HTTP-only EU KYB & AML Apify Actors.
+"""Installable Python MCP server exposing 4 HTTP-only EU KYB & AML Apify Actors.
 
 Requires `APIFY_TOKEN` in environment when invoking live tools.
 """
@@ -272,6 +272,113 @@ async def screen_aml_sanctions(
         "includeFranceGel": bool(include_france_gel),
     }
     items = await _run_actor("comply-eu~aml-sanctions-screening-mcp", payload, timeout=120.0)
+    return json.dumps(items, ensure_ascii=False, indent=2)
+
+
+@mcp.tool(
+    annotations=ToolAnnotations(
+        title="Audit EU Supplier 360° (KYB, Peppol & 4-List AML)",
+        readOnlyHint=True,
+        destructiveHint=False,
+        idempotentHint=True,
+        openWorldHint=True,
+    )
+)
+async def audit_eu_supplier_360(
+    suppliers: Annotated[
+        list[str],
+        Field(
+            min_length=1,
+            max_length=50,
+            description=(
+                "List of 1 to 50 suppliers mixing company names (e.g. 'Qonto', 'Sberbank'), "
+                "9-digit French SIRENs (e.g. '819489626'), or EU-27+XI VAT numbers "
+                "(e.g. 'BE0202239951', 'FR10819489626'). Entries beyond 50 are truncated."
+            ),
+        ),
+    ],
+    include_france_registry: Annotated[
+        bool,
+        Field(
+            description=(
+                "If true (default), enriches French suppliers with INSEE SIRENE details, "
+                "TVA intracom, top 5 directors, revenue, BODACC solvency risk, and E-Invoicing 2026/2027 phase."
+            ),
+        ),
+    ] = True,
+    include_eu_vies_peppol_lei: Annotated[
+        bool,
+        Field(
+            description=(
+                "If true (default), verifies live EU-27+XI VIES VAT validity, OpenPeppol e-invoicing "
+                "reachability, GLEIF LEI/SWIFT BIC codes, and 2026-2030 mandate compliance."
+            ),
+        ),
+    ] = True,
+    include_aml_sanctions: Annotated[
+        bool,
+        Field(
+            description=(
+                "If true (default), screens each supplier live against 4 official AML sanctions lists "
+                "(US OFAC SDN+ALT, EU FSF, UN SC, and 2026 UK FCDO Unified Sanctions List; 35,130+ entries)."
+            ),
+        ),
+    ] = True,
+    screen_directors_aml: Annotated[
+        bool,
+        Field(
+            description=(
+                "If true (default), automatically screens up to 5 retrieved French SIRENE directors "
+                "against the preloaded 4-list AML index with zero extra download time."
+            ),
+        ),
+    ] = True,
+    include_france_gel: Annotated[
+        bool,
+        Field(
+            description=(
+                "Optional: if true, also queries France DG Tresor Gel des Avoirs "
+                "(default false because the French feed intermittently times out; timeouts degrade gracefully)."
+            ),
+        ),
+    ] = False,
+    requester_vat: Annotated[
+        str,
+        Field(
+            description=(
+                "Optional own EU VAT number (e.g. 'BE0202239951') to obtain an official EC VIES "
+                "consultation audit identifier (requestIdentifier)."
+            ),
+        ),
+    ] = "",
+    min_match_score: Annotated[
+        float,
+        Field(
+            ge=0.6,
+            le=1.0,
+            description=(
+                "Minimum composite fuzzy/Soundex AML similarity threshold in [0.60, 1.00] "
+                "(default 0.82 balances typo recall and low false positives)."
+            ),
+        ),
+    ] = 0.82,
+) -> str:
+    """Run a one-call 360-degree EU supplier compliance audit across KYB, Peppol e-invoicing, and 4-list AML (company + directors).
+
+    Use this flagship tool whenever onboarding or reviewing an EU/French supplier end-to-end; it returns one deterministic decision (`APPROVED`, `MANUAL_REVIEW`, or `BLOCKED`), a 0-100 risk score, risk flags, and executive summary. Use the standalone tools (`lookup_france_company_kyb`, `verify_eu_vat_peppol_lei`, `screen_aml_sanctions`) when only a single compliance layer is needed.
+    Read-only metered call ($0.015/supplier via `APIFY_TOKEN`, cap 50 suppliers/run; official public registries only, manual review advised before blocking payments).
+    """
+    payload = {
+        "suppliers": suppliers[:50],
+        "includeFranceRegistry": bool(include_france_registry),
+        "includeEuViesPeppolLei": bool(include_eu_vies_peppol_lei),
+        "includeAmlSanctions": bool(include_aml_sanctions),
+        "screenDirectorsAml": bool(screen_directors_aml),
+        "includeFranceGel": bool(include_france_gel),
+        "requesterVat": requester_vat.strip(),
+        "minMatchScore": max(0.6, min(float(min_match_score), 1.0)),
+    }
+    items = await _run_actor("comply-eu~eu-supplier-kyb-aml-audit-mcp", payload, timeout=150.0)
     return json.dumps(items, ensure_ascii=False, indent=2)
 
 
