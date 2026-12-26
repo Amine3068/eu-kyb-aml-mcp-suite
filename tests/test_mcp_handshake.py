@@ -1,4 +1,4 @@
-"""Real stdio JSON-RPC MCP handshake & tools/list test (zero APIFY_TOKEN required)."""
+"""Real stdio JSON-RPC MCP handshake, annotations & 100% schema coverage test."""
 
 from __future__ import annotations
 
@@ -8,9 +8,9 @@ import sys
 from pathlib import Path
 
 EXPECTED_TOOLS = {
-    "france_company_kyb",
-    "eu_vies_peppol_lei_kyb",
-    "aml_sanctions_screen",
+    "lookup_france_company_kyb",
+    "verify_eu_vat_peppol_lei",
+    "screen_aml_sanctions",
 }
 
 
@@ -70,8 +70,18 @@ def main() -> None:
         missing = EXPECTED_TOOLS - tool_names
         assert not missing, f"Missing expected MCP tools: {missing}; got {tool_names}"
         for t in tools:
-            assert isinstance(t.get("inputSchema"), dict), f"Tool {t.get('name')} lacks inputSchema"
-        print(f"MCP_HANDSHAKE_OK tools={sorted(tool_names)}")
+            name = t.get("name")
+            schema = t.get("inputSchema")
+            assert isinstance(schema, dict), f"Tool {name} lacks inputSchema"
+            props = schema.get("properties") or {}
+            assert props, f"Tool {name} has empty properties"
+            for pname, pmeta in props.items():
+                desc = (pmeta or {}).get("description") or ""
+                assert len(desc.strip()) >= 15, f"Tool {name}.{pname} missing description: {pmeta}"
+            ann = t.get("annotations") or {}
+            assert ann.get("readOnlyHint") is True, f"Tool {name} missing readOnlyHint=True: {ann}"
+            assert ann.get("destructiveHint") is False, f"Tool {name} missing destructiveHint=False: {ann}"
+        print(f"MCP_HANDSHAKE_OK tools={sorted(tool_names)} param_docs=100% annotations=OK")
     finally:
         proc.terminate()
         try:
