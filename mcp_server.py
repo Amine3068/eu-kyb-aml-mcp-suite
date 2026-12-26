@@ -108,7 +108,7 @@ async def lookup_france_company_kyb(
         "includeBodacc": include_bodacc,
         "maxResults": max(1, min(int(max_results), 100)),
     }
-    items = await _run_actor("bitmap~france-company-kyb-mcp", payload)
+    items = await _run_actor("comply-eu~france-company-kyb-mcp", payload)
     return json.dumps(items, ensure_ascii=False, indent=2)
 
 
@@ -192,7 +192,7 @@ async def verify_eu_vat_peppol_lei(
         "includeGleifLei": include_gleif_lei,
         "maxResults": max(1, min(len(vat_numbers or []) or 10, 200)),
     }
-    items = await _run_actor("bitmap~eu-vies-peppol-lei-kyb-mcp", payload)
+    items = await _run_actor("comply-eu~eu-vies-peppol-lei-kyb-mcp", payload)
     return json.dumps(items, ensure_ascii=False, indent=2)
 
 
@@ -271,7 +271,7 @@ async def screen_aml_sanctions(
         "includeUkFcdo": True,
         "includeFranceGel": bool(include_france_gel),
     }
-    items = await _run_actor("bitmap~aml-sanctions-screening-mcp", payload, timeout=120.0)
+    items = await _run_actor("comply-eu~aml-sanctions-screening-mcp", payload, timeout=120.0)
     return json.dumps(items, ensure_ascii=False, indent=2)
 
 
