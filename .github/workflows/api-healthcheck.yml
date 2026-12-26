@@ -1,0 +1,22 @@
+name: API Healthcheck (Weekly CRON)
+
+on:
+  schedule:
+    - cron: "0 7 * * 1" # Every Monday 07:00 UTC
+  workflow_dispatch:
+
+jobs:
+  probe-upstream-apis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install httpx
+        run: pip install --no-cache-dir "httpx>=0.27.0"
+
+      - name: Probe all 10 official government APIs
+        run: python scripts/healthcheck_apis.py
