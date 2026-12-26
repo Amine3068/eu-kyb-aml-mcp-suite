@@ -27,7 +27,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/bitmap~france-company-kyb-mcp/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/comply-eu~france-company-kyb-mcp/run-sync-get-dataset-items",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -48,7 +48,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/bitmap~eu-vies-peppol-lei-kyb-mcp/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/comply-eu~eu-vies-peppol-lei-kyb-mcp/run-sync-get-dataset-items",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -69,7 +69,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://api.apify.com/v2/acts/bitmap~aml-sanctions-screening-mcp/run-sync-get-dataset-items",
+        "url": "https://api.apify.com/v2/acts/comply-eu~aml-sanctions-screening-mcp/run-sync-get-dataset-items",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
