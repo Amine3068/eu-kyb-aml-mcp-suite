@@ -1,9 +1,9 @@
 """End-to-end 3-step EU KYB + E-Invoicing + Global AML Sanctions pipeline.
 
-Chains all three Apify Actors published by `bitmap`:
-  1. bitmap/france-company-kyb-mcp         (SIRENE + BODACC + E-Invoicing 2027)
-  2. bitmap/eu-vies-peppol-lei-kyb-mcp     (EU-27 VIES + OpenPeppol + GLEIF LEI/BIC)
-  3. bitmap/aml-sanctions-screening-mcp    (OFAC SDN + EU FSF + UN + FR Gel)
+Chains all three Apify Actors published by `comply-eu`:
+  1. comply-eu/france-company-kyb-mcp         (SIRENE + BODACC + E-Invoicing 2027)
+  2. comply-eu/eu-vies-peppol-lei-kyb-mcp     (EU-27 VIES + OpenPeppol + GLEIF LEI/BIC)
+  3. comply-eu/aml-sanctions-screening-mcp    (OFAC SDN + EU FSF + UN + FR Gel)
 
 Usage:
     python examples/kyb_aml_pipeline.py --dry-run
@@ -70,7 +70,7 @@ def run_live(company: str, vat: str, token: str) -> dict:
 
     client = ApifyClient(token)
 
-    fr_run = client.actor("bitmap/france-company-kyb-mcp").call(
+    fr_run = client.actor("comply-eu/france-company-kyb-mcp").call(
         run_input={"query": company, "maxResults": 1, "includeBodacc": True}
     )
     fr_items = list(client.dataset(fr_run["defaultDatasetId"]).iterate_items())
@@ -79,13 +79,13 @@ def run_live(company: str, vat: str, token: str) -> dict:
     target_vat = vat or (fr_rec.get("tva_intracom") if fr_rec else "")
     eu_rec = None
     if target_vat:
-        eu_run = client.actor("bitmap/eu-vies-peppol-lei-kyb-mcp").call(
+        eu_run = client.actor("comply-eu/eu-vies-peppol-lei-kyb-mcp").call(
             run_input={"vatNumbers": [target_vat], "includePeppol": True, "includeGleifLei": True}
         )
         eu_items = list(client.dataset(eu_run["defaultDatasetId"]).iterate_items())
         eu_rec = eu_items[0] if eu_items else None
 
-    aml_run = client.actor("bitmap/aml-sanctions-screening-mcp").call(
+    aml_run = client.actor("comply-eu/aml-sanctions-screening-mcp").call(
         run_input={"names": [company], "entityType": "company", "minMatchScore": 0.82}
     )
     aml_items = list(client.dataset(aml_run["defaultDatasetId"]).iterate_items())
