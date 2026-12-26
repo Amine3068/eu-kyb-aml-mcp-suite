@@ -4,6 +4,7 @@
 [![API Healthcheck](https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/api-healthcheck.yml/badge.svg)](https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/api-healthcheck.yml)
 [![Amine3068/eu-kyb-aml-mcp-suite MCP server](https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite/badges/score.svg)](https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite)
 [![Live Storefront](https://img.shields.io/badge/Live%20Demo-Playground%20%26%20Calc-0EA5E9?style=flat-square)](https://amine3068.github.io/eu-kyb-aml-mcp-suite/)
+[![Apify Flagship 360°](https://img.shields.io/badge/Apify-360%C2%B0%20Supplier%20Audit-F59E0B?style=flat-square)](https://apify.com/comply-eu/eu-supplier-kyb-aml-audit-mcp)
 [![Apify Actor #1](https://img.shields.io/badge/Apify-France%20KYB%20%2B%20BODACC-2563EB?style=flat-square)](https://apify.com/comply-eu/france-company-kyb-mcp)
 [![Apify Actor #2](https://img.shields.io/badge/Apify-EU%20VIES%20%2B%20Peppol%20%2B%20LEI-10B981?style=flat-square)](https://apify.com/comply-eu/eu-vies-peppol-lei-kyb-mcp)
 [![Apify Actor #3](https://img.shields.io/badge/Apify-AML%204--List%20(OFAC%2FEU%2FUN%2FUK)-F97316?style=flat-square)](https://apify.com/comply-eu/aml-sanctions-screening-mcp)
@@ -11,7 +12,7 @@
 
 > **Live Storefront, Cost Calculator & Interactive Playground:** https://amine3068.github.io/eu-kyb-aml-mcp-suite/
 
-Production-ready **MCP server (`server.json` + GHCR OCI image + Python `FastMCP`) & starter kit** connecting **Claude Desktop**, **Cursor**, **Docker**, **n8n**, and **Python** agents to **3 fast, HTTP-only Apify Actors** backed directly by official US, EU, UN, **2026 UK FCDO**, and French government open registries.
+Production-ready **MCP server (`server.json` + GHCR OCI image + Python `FastMCP`) & starter kit** connecting **Claude Desktop**, **Cursor**, **Docker**, **n8n**, and **Python** agents to **4 fast, HTTP-only Apify Actors** backed directly by official US, EU, UN, **2026 UK FCDO**, and French government open registries.
 
 - **Zero API keys** for underlying registries
 - **Zero headless browser overhead** (runs in `3–12 s` with compact `< 2 KB` JSON payloads)
@@ -70,7 +71,7 @@ flowchart LR
   "mcpServers": {
     "eu-kyb-aml": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.3.1"],
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.4.0"],
       "env": { "APIFY_TOKEN": "YOUR_APIFY_TOKEN" }
     }
   }
@@ -85,7 +86,7 @@ export APIFY_TOKEN="your_token"
 eu-kyb-aml-mcp
 ```
 
-Exposes 3 native read-only MCP tools (`verb_noun` naming, 100% parameter schema docs, `ToolAnnotations`): `lookup_france_company_kyb`, `verify_eu_vat_peppol_lei`, and `screen_aml_sanctions`.
+Exposes 4 native read-only MCP tools (`verb_noun` naming, 100% parameter schema docs, `ToolAnnotations`): **`audit_eu_supplier_360`** (Flagship 360° one-call audit across all registries + director AML, `$0.015`/supplier), `lookup_france_company_kyb`, `verify_eu_vat_peppol_lei`, and `screen_aml_sanctions`.
 
 ### Option D — Python Pipeline & n8n Workflow
 
@@ -108,7 +109,7 @@ Browse tool definitions, inspect quality scores (`aml_sanctions_screen` **A**, `
 
 ## Legal & Data Sources
 
-All 3 Actors query **public official legal-entity & sanctions registries** only (zero private EU personal contact scraping, zero paywall bypassing). Always perform human review before taking legal or payment-blocking actions on potential sanctions matches.
+All 4 Actors query **public official legal-entity & sanctions registries** only (zero private EU personal contact scraping, zero paywall bypassing). Always perform human review before taking legal or payment-blocking actions on potential sanctions matches.
 
 ## License
 
