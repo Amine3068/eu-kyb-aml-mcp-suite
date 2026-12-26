@@ -7,7 +7,7 @@
   <meta name="description" content="HTTP-only EU KYB (France SIRENE & BODACC), EU-27 VIES VAT + OpenPeppol + GLEIF LEI, and 4-list live AML sanctions screening (US OFAC, EU FSF, UN SC & 2026 UK FCDO) for AI agents (MCP), Docker, n8n & Python." />
   <link rel="canonical" href="https://amine3068.github.io/eu-kyb-aml-mcp-suite/" />
   <meta property="og:title" content="EU KYB, Peppol E-Invoicing &amp; 4-List AML Sanctions MCP Suite" />
-  <meta property="og:description" content="3 production HTTP-only MCP tools backed by official US, EU, UN, UK FCDO 2026 & French registries. 3–9s live responses, <2KB JSON, $0.014 full check." />
+  <meta property="og:description" content="4 production HTTP-only MCP tools (incl. Flagship 360° Supplier Audit) backed by official US, EU, UN, UK FCDO 2026 & French registries. <2KB JSON, $0.015 all-in-one check." />
   <meta property="og:url" content="https://amine3068.github.io/eu-kyb-aml-mcp-suite/" />
   <meta property="og:type" content="website" />
   <script type="application/ld+json">
@@ -17,7 +17,7 @@
     "name": "EU KYB, Peppol E-Invoicing & 4-List AML Sanctions MCP Suite",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Cross-platform",
-    "softwareVersion": "0.3.1",
+    "softwareVersion": "0.4.0",
     "url": "https://amine3068.github.io/eu-kyb-aml-mcp-suite/",
     "offers": {
       "@type": "Offer",
@@ -174,7 +174,7 @@
 <body>
   <div class="container">
     <header>
-      <div class="brand"><span class="brand-dot"></span>ComplyEU · EU KYB &amp; AML MCP v0.3.1</div>
+      <div class="brand"><span class="brand-dot"></span>ComplyEU · EU KYB &amp; AML MCP v0.4.0</div>
       <nav>
         <a href="#actors">Actors</a>
         <a href="#playground">Live Playground</a>
@@ -187,7 +187,7 @@
 
     <main>
       <section class="hero">
-        <span class="pill">v0.3.1 · 4-List AML (incl. 2026 UK FCDO) · OCI Docker · MCP Registry</span>
+        <span class="pill">v0.4.0 · 4 MCP Tools (incl. 360° Audit) · 4-List AML (UK FCDO 2026) · MCP Registry</span>
         <div class="badges">
           <img alt="CI" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/ci-and-publish-mcp.yml/badge.svg" />
           <img alt="API Healthcheck" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/api-healthcheck.yml/badge.svg" />
@@ -195,7 +195,7 @@
           <img alt="MCP Registry" src="https://img.shields.io/badge/MCP-Official%20Registry-8B5CF6?style=flat-square" />
         </div>
         <h1>EU KYB, Peppol E-Invoicing &amp;<br />4-List AML Sanctions for AI Agents</h1>
-        <p>Three fast, stateless microservices backed directly by official US, EU, UN, UK FCDO (2026), and French government open registries. Zero headless browsers, zero registry API keys, compact &lt;2 KB JSON payloads.</p>
+        <p>Four fast, stateless microservices backed directly by official US, EU, UN, UK FCDO (2026), and French government open registries. Zero headless browsers, zero registry API keys, compact &lt;2 KB JSON payloads.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="https://apify.com/comply-eu" target="_blank" rel="noopener">Explore Suite on Apify Store →</a>
           <a class="btn btn-secondary" href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub &amp; Docker (MIT)</a>
@@ -210,9 +210,27 @@
       </div>
 
       <section id="actors">
-        <h2>Three Complementary Compliance Actors</h2>
-        <p class="section-sub">Use individually or chain all 3 in Claude Desktop, Cursor, Docker, n8n, or Python. Platform compute costs are included free with zero actor-start fee.</p>
+        <h2>Four Compliance Actors (1 Flagship 360° + 3 Standalone)</h2>
+        <p class="section-sub">Use the one-call 360° audit or call standalone endpoints in Claude Desktop, Cursor, Docker, n8n, or Python. Platform compute costs are included free with zero actor-start fee.</p>
         <div class="cards">
+          <article class="card a1">
+            <div>
+              <div class="card-tag">★ Flagship · 360° All-in-One Audit</div>
+              <h3>EU Supplier 360° Audit: KYB, VIES, Peppol &amp; 4-List AML</h3>
+              <p>One MCP tool call (<code>audit_eu_supplier_360</code>) combining all 8 registries plus automatic director AML screening.</p>
+              <ul>
+                <li>France SIRENE + BODACC + E-Invoicing 2027</li>
+                <li>EU-27+XI VIES + OpenPeppol + GLEIF LEI/BIC</li>
+                <li>4-List AML on company + up to 5 directors</li>
+                <li>APPROVED / MANUAL_REVIEW / BLOCKED + 0–100 score</li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <span class="price">$0.015 <small>/ supplier</small></span>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/eu-supplier-kyb-aml-audit-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+            </div>
+          </article>
+
           <article class="card a1">
             <div>
               <div class="card-tag">Step 1 · France KYB &amp; Solvency</div>
@@ -413,7 +431,7 @@
   "mcpServers": {
     "eu-kyb-aml": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.3.1"],
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.4.0"],
       "env": { "APIFY_TOKEN": "YOUR_APIFY_TOKEN" }
     }
   }
