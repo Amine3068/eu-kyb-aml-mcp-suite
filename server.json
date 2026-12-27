@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Amine3068/eu-kyb-aml-mcp-suite",
-  "title": "EU KYB, Peppol E-Invoicing & Global AML Sanctions MCP",
-  "description": "HTTP-only 360° EU audit, KYB (SIRENE/VIES/Peppol/LEI) and 4-list AML sanctions MCP (4 tools).",
-  "version": "0.4.0",
+  "title": "EU KYB, Peppol, AML Sanctions & Public Tenders MCP",
+  "description": "HTTP-only EU KYB, Peppol, 360° audit, 4-list AML & EU/FR/UK public tenders MCP (5 tools).",
+  "version": "0.5.0",
   "repository": {
     "url": "https://github.com/Amine3068/eu-kyb-aml-mcp-suite",
     "source": "github"
@@ -11,7 +11,7 @@
   "packages": [
     {
       "registryType": "oci",
-      "identifier": "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.4.0",
+      "identifier": "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.5.0",
       "runtimeHint": "docker",
       "transport": {
         "type": "stdio"
@@ -19,7 +19,7 @@
       "environmentVariables": [
         {
           "name": "APIFY_TOKEN",
-          "description": "Apify API token for calling the 4 EU KYB, 360° audit & AML Actors",
+          "description": "Apify API token for calling the 5 EU KYB, 360° audit, AML & public tenders Actors",
           "isRequired": true,
           "isSecret": true
         }

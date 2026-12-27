@@ -12,6 +12,7 @@ EXPECTED_TOOLS = {
     "lookup_france_company_kyb",
     "verify_eu_vat_peppol_lei",
     "screen_aml_sanctions",
+    "search_eu_public_tenders",
 }
 
 
@@ -79,10 +80,12 @@ def main() -> None:
             for pname, pmeta in props.items():
                 desc = (pmeta or {}).get("description") or ""
                 assert len(desc.strip()) >= 15, f"Tool {name}.{pname} missing description: {pmeta}"
+                examples = (pmeta or {}).get("examples")
+                assert isinstance(examples, list) and len(examples) >= 1, f"Tool {name}.{pname} missing examples: {pmeta}"
             ann = t.get("annotations") or {}
             assert ann.get("readOnlyHint") is True, f"Tool {name} missing readOnlyHint=True: {ann}"
             assert ann.get("destructiveHint") is False, f"Tool {name} missing destructiveHint=False: {ann}"
-        print(f"MCP_HANDSHAKE_OK tools={sorted(tool_names)} param_docs=100% annotations=OK")
+        print(f"MCP_HANDSHAKE_OK tools={sorted(tool_names)} param_docs=100% examples=100% annotations=OK")
     finally:
         proc.terminate()
         try:

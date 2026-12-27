@@ -210,8 +210,8 @@
       </div>
 
       <section id="actors">
-        <h2>Four Compliance Actors (1 Flagship 360° + 3 Standalone)</h2>
-        <p class="section-sub">Use the one-call 360° audit or call standalone endpoints in Claude Desktop, Cursor, Docker, n8n, or Python. Platform compute costs are included free with zero actor-start fee.</p>
+        <h2>Five B2B &amp; Compliance Actors (1 Flagship 360° + 3 Standalone + Public Tenders)</h2>
+        <p class="section-sub">Use the one-call 360° audit, bulk CSV/Google Sheets endpoints (up to 2,000–5,000 rows), or EU/FR/UK public tender feeds in Claude Desktop, Cursor, Docker, n8n, or Python. Zero actor-start fee.</p>
         <div class="cards">
           <article class="card a1">
             <div>
@@ -284,6 +284,24 @@
               <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/aml-sanctions-screening-mcp" target="_blank" rel="noopener">Try on Apify →</a>
             </div>
           </article>
+
+          <article class="card a2">
+            <div>
+              <div class="card-tag">Step 4 · EU/FR/UK Public Tenders</div>
+              <h3>EU TED v3, France BOAMP &amp; UK Contracts Finder</h3>
+              <p>Unified procurement feed (<code>search_eu_public_tenders</code>) for daily bid alerts &amp; B2B lead discovery.</p>
+              <ul>
+                <li>EU-27+EEA TED v3 API + CPV &amp; country filters</li>
+                <li>France DILA BOAMP (department + French keywords)</li>
+                <li>UK Contracts Finder OCDS (client-side filtering)</li>
+                <li>Open deadline filter · up to 2,000 notices/run</li>
+              </ul>
+            </div>
+            <div class="card-foot">
+              <span class="price">$0.005 <small>/ tender</small></span>
+              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/eu-public-tenders-procurement-mcp" target="_blank" rel="noopener">Try on Apify →</a>
+            </div>
+          </article>
         </div>
       </section>
 
@@ -299,6 +317,7 @@
                 <option value="comply-eu~france-company-kyb-mcp">1. France KYB &amp; BODACC ($0.005)</option>
                 <option value="comply-eu~eu-vies-peppol-lei-kyb-mcp">2. EU VIES + Peppol + LEI ($0.004)</option>
                 <option value="comply-eu~aml-sanctions-screening-mcp">3. 4-List AML Sanctions ($0.005)</option>
+                <option value="comply-eu~eu-public-tenders-procurement-mcp">4. EU/FR/UK Public Tenders ($0.005)</option>
               </select>
             </div>
             <div class="pg-field">
@@ -431,7 +450,7 @@
   "mcpServers": {
     "eu-kyb-aml": {
       "command": "docker",
-      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.4.0"],
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.5.0"],
       "env": { "APIFY_TOKEN": "YOUR_APIFY_TOKEN" }
     }
   }
@@ -452,8 +471,13 @@ for item in client.dataset(run["defaultDatasetId"]).iterate_items():
             <pre id="q4" class="hidden">curl -X POST "https://api.apify.com/v2/acts/comply-eu~aml-sanctions-screening-mcp/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{"names":["Sberbank","Qonto","Aerocaribbean Airlines"]}'</pre>
-            <pre id="q5" class="hidden"># Download and import directly into n8n (Workflows -> Import from File):
-https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_eu_kyb_aml_workflow.json</pre>
+            <pre id="q5" class="hidden"># 3 ready-to-import n8n batch workflows (Workflows -> Import from File):
+# 1) Weekly 360° Supplier Audit (Google Sheets -> Alerts):
+https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_eu_kyb_aml_workflow.json
+# 2) Daily EU/FR/UK Public Tenders Digest:
+https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_eu_tenders_daily_monitor.json
+# 3) Bulk French SIRENE + BODACC Enrichment:
+https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_france_sirene_bulk_enrich.json</pre>
           </div>
         </div>
       </section>
@@ -506,6 +530,9 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
       } else if (actor.includes('eu-vies')) {
         lbl.innerText = 'EU VAT Numbers (comma-separated)';
         inp.value = 'BE0202239951, FR10819489626';
+      } else if (actor.includes('public-tenders')) {
+        lbl.innerText = 'Keywords (comma-separated, EN/FR)';
+        inp.value = 'software, logiciel';
       } else {
         lbl.innerText = 'Names to Screen (comma-separated)';
         inp.value = 'Sberbank, Qonto';
@@ -532,6 +559,8 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
         body = { query, maxResults: 2, includeBodacc: true };
       } else if (actor.includes('eu-vies')) {
         body = { vatNumbers: query.split(',').map(s => s.trim()).filter(Boolean), includePeppol: true, includeGleifLei: true };
+      } else if (actor.includes('public-tenders')) {
+        body = { keywords: query.split(',').map(s => s.trim()).filter(Boolean), publishedDaysBack: 30, openOnly: true, maxResults: 6 };
       } else {
         body = { names: query.split(',').map(s => s.trim()).filter(Boolean), entityType: 'all', minMatchScore: 0.82 };
       }
