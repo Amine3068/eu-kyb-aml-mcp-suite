@@ -10,6 +10,8 @@
 [![Apify Actor #3](https://img.shields.io/badge/Apify-AML%204--List%20(OFAC%2FEU%2FUN%2FUK)-F97316?style=flat-square)](https://apify.com/comply-eu/aml-sanctions-screening-mcp)
 [![Apify Actor #5](https://img.shields.io/badge/Apify-EU%2FFR%2FUK%20Public%20Tenders-8B5CF6?style=flat-square)](https://apify.com/comply-eu/eu-public-tenders-procurement-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-slate?style=flat-square)](LICENSE)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-amine3068-eu-kyb-aml-mcp-suite-e2f25ec3/badge.svg)](https://www.tensorblock.co/mcp/servers/github-amine3068-eu-kyb-aml-mcp-suite-e2f25ec3)
+
 
 > **Live Storefront, Cost Calculator & Interactive Playground:** https://amine3068.github.io/eu-kyb-aml-mcp-suite/
 
