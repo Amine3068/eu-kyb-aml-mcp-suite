@@ -1,65 +1,219 @@
 {
-  "name": "Bulk French Company SIRENE, BODACC & E-Invoicing 2027 Enrichment (Google Sheets + Apify)",
+  "name": "Enterprise French SIRENE, BODACC & E-Invoicing 2027 Enrichment (Form + Sheets + Slack)",
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow bulk-enriches French supplier and lead lists from a Google Sheet using the **ComplyEU France KYB Apify Actor** (`comply-eu/france-company-kyb-mcp`). It reads unenriched rows, deduplicates up to **5,000** company names, SIRENs, SIRETs, or FR VAT numbers into one batch API call (`INSEE SIRENE` + `DILA BODACC` solvency), writes enriched data back to the sheet, and emails credit-risk alerts whenever `HIGH` insolvency or `CLOSED` status is detected.\n\n### Setup\n1. Create a Google Sheet tab named `French_Companies` with columns: `company_input`, `siren`, `siret_siege`, `tva_intracom`, `legal_name`, `status`, `company_size_category`, `naf_code`, `city`, `latest_revenue_eur`, `e_invoicing_phase`, `solvency_risk`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in both Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU France KYB Bulk**, add a **Header Auth** credential with name `Authorization` and value `Bearer <your-apify-token>`.\n4. Configure **SMTP** credentials and replace `credit@yourcompany.com` in the alert email node.\n\n### Customization\nAdjust the weekly schedule, set `includeBodacc: false` for faster SIRENE-only enrichment, or replace the email node with Slack or your CRM update node. Empty queues exit cleanly before calling Apify.",
-        "height": 410,
-        "width": 520,
-        "color": 3
+        "content": "### How it works\nThis workflow enriches and monitors **French companies** via **INSEE SIRENE**, **DILA BODACC** solvency, and **2026/2027 E-Invoicing Readiness** using the **ComplyEU France KYB Apify Actor** (`comply-eu/france-company-kyb-mcp`). It supports both an ad-hoc **Intake Form** and a weekly Monday 06:30 Google Sheets batch, validates SIREN/SIRET/VAT/name formats (logging bad rows to `Incomplete_Companies`), chunks deduplicated queues into 100-company calls with retry and error logging (`KYB_Errors`), classifies `CREDIT_BLOCK` and mandatory e-invoicing waves (`EINVOICE_WAVE_1` vs `WAVE_2`), writes updates to `French_Companies` and `KYB_Audit_Log`, alerts Slack + email on insolvency, and delivers an HTML credit KPI digest.\n\n### Setup\n1. Create a Google Sheet with tabs: `French_Companies`, `Incomplete_Companies`, `KYB_Errors`, and `KYB_Audit_Log`. Headers for `French_Companies`: `company_input`, `credit_limit_eur`, `account_manager_email`, `siren`, `siret_siege`, `tva_intracom`, `legal_name`, `status`, `company_size_category`, `naf_code`, `city`, `latest_revenue_eur`, `e_invoicing_phase`, `e_invoicing_wave`, `solvency_risk`, `credit_tier`, `enriched_at_utc`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU France KYB Bulk**, add **Header Auth** (`Authorization: Bearer <token>`).\n4. Connect **SMTP** and **Slack OAuth2**, then replace `@example.com` and `YOUR_CREDIT_SLACK_CHANNEL_ID`.\n\n### Customization\nAdjust credit-tier thresholds inside **Compute Credit & E-Invoicing Readiness Tier**, set `includeBodacc: false` for SIRENE-only runs, or change the Monday 06:30 cron.",
+        "height": 620,
+        "width": 500
       },
       "id": "note-overview",
       "name": "Overview Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-260, 40]
+      "position": [
+        -520,
+        0
+      ]
     },
     {
       "parameters": {
-        "content": "## 1. Trigger & Load Pending Rows\nRuns manually or weekly on Mondays at 06:30. Keeps only French company rows missing a `siren` value.",
-        "height": 340,
-        "width": 540,
-        "color": 4
+        "content": "## 1. Dual Intake & Read\nAccepts ad-hoc French companies via Form plus weekly Monday 06:30 Google Sheets batch reads.",
+        "height": 460,
+        "width": 740,
+        "color": 7
       },
       "id": "note-sec-1",
-      "name": "Section 1: Trigger & Load Pending Rows",
+      "name": "Section 1: Dual Intake & Read",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [320, 120]
+      "position": [
+        40,
+        20
+      ]
     },
     {
       "parameters": {
-        "content": "## 2. Bulk SIRENE + BODACC Call\nBatches up to 5,000 deduplicated French identifiers in one HTTP call (`$0.005`/company, `$0` start fee) and flattens each record.",
-        "height": 340,
-        "width": 660,
-        "color": 5
+        "content": "## 2. Validate & Chunk\nChecks 9-digit SIREN / 14-digit SIRET / FR VAT format, logs invalid rows, chunks batches of 100.",
+        "height": 460,
+        "width": 740,
+        "color": 7
       },
       "id": "note-sec-2",
-      "name": "Section 2: Bulk SIRENE + BODACC Call",
+      "name": "Section 2: Validate & Chunk",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [900, 120]
+      "position": [
+        820,
+        20
+      ]
     },
     {
       "parameters": {
-        "content": "## 3. Update Sheet & Insolvency Alerts\nUpdates each row in Google Sheets by `company_input` and alerts credit teams on `HIGH` BODACC insolvency or `CLOSED` status.",
-        "height": 340,
-        "width": 680,
-        "color": 6
+        "content": "## 3. SIRENE + Error Handling\nCalls ComplyEU France KYB with retries + `KYB_Errors` logging and computes credit/e-invoicing tiers.",
+        "height": 540,
+        "width": 760,
+        "color": 7
       },
       "id": "note-sec-3",
-      "name": "Section 3: Update Sheet & Insolvency Alerts",
+      "name": "Section 3: SIRENE + Error Branch",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1600, 120]
+      "position": [
+        1600,
+        20
+      ]
     },
     {
-      "parameters": {},
-      "id": "node-manual",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {
+        "content": "### Setup Warning\nAttach **Header Auth** (`Authorization: Bearer <token>`) on the HTTP node and replace `YOUR_GOOGLE_SHEET_ID`, `@example.com`, and `YOUR_CREDIT_SLACK_CHANNEL_ID`.",
+        "height": 145,
+        "width": 420,
+        "color": 3
+      },
+      "id": "note-warn-apify",
+      "name": "Warning: Set Apify Token & IDs",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [360, 220]
+      "position": [
+        1620,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Sheet Sync & Audit Log\nUpdates `French_Companies` by SIREN and appends immutable records to `KYB_Audit_Log`.",
+        "height": 440,
+        "width": 520,
+        "color": 7
+      },
+      "id": "note-sec-4",
+      "name": "Section 4: Sheet Sync & Log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Risk Alerts & Digest\nSends `CREDIT_BLOCK` to Slack + email, alerts account managers on `WATCH`, and delivers HTML KPI digest.",
+        "height": 540,
+        "width": 760,
+        "color": 7
+      },
+      "id": "note-sec-5",
+      "name": "Section 5: Risk Alerts & Digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2960,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "French Company KYB & Credit Check",
+        "formDescription": "Submit a French company name, SIREN, SIRET, or FR VAT for SIRENE, BODACC, and E-Invoicing enrichment.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Company Name, SIREN, or FR VAT",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Credit Limit (EUR)",
+              "fieldType": "number",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Account Manager Email",
+              "fieldType": "email",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-form",
+      "name": "French Company KYB Intake Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        110
+      ],
+      "webhookId": "complyeu-france-kyb-form"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nf-1",
+              "name": "company_input",
+              "value": "={{ $json['Company Name, SIREN, or FR VAT'] }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-2",
+              "name": "credit_limit_eur",
+              "value": "={{ Number($json['Credit Limit (EUR)'] || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "nf-3",
+              "name": "account_manager_email",
+              "value": "={{ $json['Account Manager Email'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-4",
+              "name": "siren",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-norm-form",
+      "name": "Normalize Intake Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "French_Companies"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-append-form",
+      "name": "Append Intake Company to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        520,
+        110
+      ]
     },
     {
       "parameters": {
@@ -73,10 +227,24 @@
         }
       },
       "id": "node-schedule",
-      "name": "Weekly Schedule",
+      "name": "Weekly Monday 06:30 Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [360, 340]
+      "position": [
+        80,
+        270
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        380
+      ]
     },
     {
       "parameters": {
@@ -97,58 +265,151 @@
       "name": "Read French Companies from Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [580, 280]
+      "alwaysOutputData": true,
+      "position": [
+        520,
+        320
+      ]
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": false,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
+        "jsCode": "const SIREN_RE = /^\\d{9}$/;\nconst SIRET_RE = /^\\d{14}$/;\nconst FR_VAT_RE = /^FR[A-Z0-9]{2}\\d{9}$/i;\nconst nowIso = new Date().toISOString();\n\nconst out = [];\nfor (const item of $input.all()) {\n  const row = item.json || {};\n  const raw = String(row.company_input || '').trim();\n  const compact = raw.replace(/[\\s.-]+/g, '').toUpperCase();\n  const hasSiren = SIREN_RE.test(String(row.siren || '').replace(/\\s+/g, ''));\n\n  if (!raw || raw.length < 2 || !/[a-z0-9]/i.test(raw)) {\n    out.push({\n      json: {\n        company_input: raw || '(empty)',\n        validation_status: 'INCOMPLETE',\n        reason: 'Missing or invalid French company identifier.',\n        logged_at_utc: nowIso\n      }\n    });\n    continue;\n  }\n\n  if (/^\\d+$/.test(compact) && !SIREN_RE.test(compact) && !SIRET_RE.test(compact)) {\n    out.push({\n      json: {\n        company_input: raw,\n        validation_status: 'INCOMPLETE',\n        reason: 'Numeric input must be a 9-digit SIREN or 14-digit SIRET.',\n        logged_at_utc: nowIso\n      }\n    });\n    continue;\n  }\n\n  let idType = 'NAME';\n  if (FR_VAT_RE.test(compact)) idType = 'FR_VAT';\n  else if (SIRET_RE.test(compact)) idType = 'SIRET';\n  else if (SIREN_RE.test(compact)) idType = 'SIREN';\n\n  out.push({\n    json: {\n      company_input: raw,\n      identifier_type: idType,\n      credit_limit_eur: Number(row.credit_limit_eur || 0) || 0,\n      account_manager_email: String(row.account_manager_email || '').trim(),\n      validation_status: hasSiren ? 'ALREADY_ENRICHED' : 'VALID_PENDING'\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "node-validate",
+      "name": "Validate French Identifiers & Freshness",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
             {
-              "id": "cond-input",
-              "leftValue": "={{ String($json.company_input || '').trim() }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.validation_status }}",
+                    "rightValue": "VALID_PENDING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "VALID_PENDING"
             },
             {
-              "id": "cond-unenriched",
-              "leftValue": "={{ !String($json.siren || '').trim() }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.validation_status }}",
+                    "rightValue": "INCOMPLETE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "INCOMPLETE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.validation_status }}",
+                    "rightValue": "ALREADY_ENRICHED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "ALREADY_ENRICHED"
             }
-          ],
-          "combinator": "and"
+          ]
         },
         "options": {}
       },
-      "id": "node-filter",
-      "name": "Filter Unenriched Companies",
-      "type": "n8n-nodes-base.filter",
-      "typeVersion": 2.2,
-      "position": [760, 280]
+      "id": "node-split",
+      "name": "Split Valid vs Incomplete Companies",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1080,
+        220
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const MAX_BATCH = 5000;\nconst seen = new Set();\nconst queries = [];\nfor (const item of $input.all()) {\n  const raw = String(item.json.company_input || '').trim();\n  if (!raw) continue;\n  if (String(item.json.siren || '').trim()) continue;\n  const k = raw.toLowerCase();\n  if (seen.has(k)) continue;\n  seen.add(k);\n  queries.push(raw);\n  if (queries.length >= MAX_BATCH) break;\n}\nif (!queries.length) return [];\nreturn [{ json: { queries, batchSize: queries.length } }];"
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Incomplete_Companies"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
       },
-      "id": "node-build-batch",
-      "name": "Build Bulk SIREN Batch",
+      "id": "node-log-inc",
+      "name": "Log Incomplete French Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const MAX_TOTAL = 5000;\nconst CHUNK_SIZE = 100;\nconst seen = new Set();\nconst entries = [];\nfor (const item of $input.all()) {\n  const r = item.json || {};\n  const raw = String(r.company_input || '').trim();\n  if (!raw) continue;\n  const k = raw.toLowerCase();\n  if (seen.has(k)) continue;\n  seen.add(k);\n  entries.push(r);\n  if (entries.length >= MAX_TOTAL) break;\n}\nif (!entries.length) return [];\n\nconst chunks = [];\nfor (let i = 0; i < entries.length; i += CHUNK_SIZE) {\n  const slice = entries.slice(i, i + CHUNK_SIZE);\n  const metaMap = {};\n  for (const e of slice) metaMap[e.company_input.toLowerCase()] = e;\n  chunks.push({\n    json: {\n      batch_index: Math.floor(i / CHUNK_SIZE) + 1,\n      queries: slice.map(e => e.company_input),\n      metaMap\n    }\n  });\n}\nreturn chunks;"
+      },
+      "id": "node-chunk",
+      "name": "Deduplicate & Chunk SIRENE Batches (100/req)",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [940, 280]
+      "position": [
+        1320,
+        140
+      ]
     },
     {
       "parameters": {
@@ -169,40 +430,120 @@
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ queries: $json.queries, activeOnly: false, includeBodacc: true }) }}",
         "options": {
-          "timeout": 300000
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
         }
       },
       "id": "node-call-fr-kyb",
       "name": "Run ComplyEU France KYB Bulk",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
-      "position": [1160, 280]
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "position": [
+        1660,
+        160
+      ]
     },
     {
       "parameters": {
         "assignments": {
           "assignments": [
-            { "id": "f-in", "name": "company_input", "value": "={{ $json.siren || $json.legal_name }}", "type": "string" },
-            { "id": "f-siren", "name": "siren", "value": "={{ $json.siren || '' }}", "type": "string" },
-            { "id": "f-siret", "name": "siret_siege", "value": "={{ $json.siret_siege || '' }}", "type": "string" },
-            { "id": "f-tva", "name": "tva_intracom", "value": "={{ $json.tva_intracom || '' }}", "type": "string" },
-            { "id": "f-name", "name": "legal_name", "value": "={{ $json.legal_name || '' }}", "type": "string" },
-            { "id": "f-status", "name": "status", "value": "={{ $json.status || '' }}", "type": "string" },
-            { "id": "f-size", "name": "company_size_category", "value": "={{ $json.company_size_category || '' }}", "type": "string" },
-            { "id": "f-naf", "name": "naf_code", "value": "={{ $json.naf_code || '' }}", "type": "string" },
-            { "id": "f-city", "name": "city", "value": "={{ $json.city || '' }}", "type": "string" },
-            { "id": "f-rev", "name": "latest_revenue_eur", "value": "={{ $json.latest_revenue_eur ?? '' }}", "type": "string" },
-            { "id": "f-einv", "name": "e_invoicing_phase", "value": "={{ $json.e_invoicing_france ? $json.e_invoicing_france.phase : '' }}", "type": "string" },
-            { "id": "f-solv", "name": "solvency_risk", "value": "={{ $json.bodacc_solvency ? $json.bodacc_solvency.solvency_risk : '' }}", "type": "string" }
+            {
+              "id": "ke-1",
+              "name": "error_timestamp_utc",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "ke-2",
+              "name": "batch_index",
+              "value": "={{ $json.batch_index || 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "ke-3",
+              "name": "error_message",
+              "value": "={{ $json.error ? ($json.error.message || JSON.stringify($json.error)) : 'HTTP request failed after retries' }}",
+              "type": "string"
+            }
           ]
         },
         "options": {}
       },
-      "id": "node-format",
-      "name": "Format French KYB Row",
+      "id": "node-fmt-err",
+      "name": "Format SIRENE API Error",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [1380, 280]
+      "position": [
+        1880,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "KYB_Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-log-err",
+      "name": "Log Error to KYB_Errors Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2080,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ops@example.com",
+        "toEmail": "ops@example.com",
+        "subject": "=[OPS ALERT] ComplyEU France KYB API error (batch {{ $json.batch_index }})",
+        "emailFormat": "text",
+        "text": "=ComplyEU France KYB batch failed after 3 retries.\n\nTimestamp: {{ $json.error_timestamp_utc }}\nError: {{ $json.error_message }}"
+      },
+      "id": "node-alert-ops",
+      "name": "Alert Ops on SIRENE API Error",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2240,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const metaByKey = {};\ntry {\n  for (const b of $('Deduplicate & Chunk SIRENE Batches (100/req)').all()) {\n    const mm = (b.json && b.json.metaMap) || {};\n    for (const [k, v] of Object.entries(mm)) metaByKey[k] = v;\n  }\n} catch (_) {}\n\nconst nowIso = new Date().toISOString();\nconst out = [];\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  const siren = String(d.siren || '').trim();\n  const legalName = String(d.legal_name || '').trim();\n  if (!siren && !legalName) continue;\n\n  const meta = metaByKey[siren.toLowerCase()] || metaByKey[legalName.toLowerCase()] || {};\n  const status = String(d.status || '').toUpperCase();\n  const solv = String((d.bodacc_solvency && d.bodacc_solvency.solvency_risk) || '').toUpperCase();\n  const size = String(d.company_size_category || '').toUpperCase();\n  const phase = String((d.e_invoicing_france && d.e_invoicing_france.phase) || '');\n  const limit = Number(meta.credit_limit_eur || 0) || 0;\n\n  let creditTier = 'STANDARD';\n  if (status === 'CLOSED' || solv === 'HIGH') creditTier = 'CREDIT_BLOCK';\n  else if (solv === 'MEDIUM' || limit >= 100000) creditTier = 'WATCH';\n\n  const wave = (size === 'GE' || size === 'ETI' || phase.includes('2026')) ? 'EINVOICE_WAVE_1_2026' : 'EINVOICE_WAVE_2_2027';\n\n  out.push({\n    json: {\n      company_input: String(meta.company_input || siren || legalName),\n      credit_limit_eur: limit,\n      account_manager_email: String(meta.account_manager_email || ''),\n      siren,\n      siret_siege: String(d.siret_siege || ''),\n      tva_intracom: String(d.tva_intracom || ''),\n      legal_name: legalName,\n      status,\n      company_size_category: size,\n      naf_code: String(d.naf_code || ''),\n      city: String(d.city || ''),\n      latest_revenue_eur: d.latest_revenue_eur ?? '',\n      e_invoicing_phase: phase,\n      e_invoicing_wave: wave,\n      solvency_risk: solv,\n      credit_tier: creditTier,\n      enriched_at_utc: nowIso\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "node-tier",
+      "name": "Compute Credit & E-Invoicing Readiness Tier",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        140
+      ]
     },
     {
       "parameters": {
@@ -219,7 +560,9 @@
         },
         "columns": {
           "mappingMode": "autoMapInputData",
-          "matchingColumns": ["siren"],
+          "matchingColumns": [
+            "siren"
+          ],
           "schema": []
         },
         "options": {}
@@ -228,117 +571,399 @@
       "name": "Update Company Row in Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1640, 280]
+      "position": [
+        2440,
+        200
+      ]
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "cond-insolvency",
-              "leftValue": "={{ ['HIGH', 'CLOSED'].includes(String($json.solvency_risk || '').toUpperCase()) || String($json.status || '').toUpperCase() === 'CLOSED' }}",
-              "rightValue": true,
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "KYB_Audit_Log"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
         },
         "options": {}
       },
-      "id": "node-check-bodacc",
-      "name": "Check BODACC Insolvency Risk",
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.2,
-      "position": [1860, 280]
+      "id": "node-audit-log",
+      "name": "Append Enrichment Audit Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2680,
+        110
+      ]
     },
     {
       "parameters": {
-        "fromEmail": "credit@yourcompany.com",
-        "toEmail": "credit@yourcompany.com",
-        "subject": "=[BODACC ALERT] {{ $json.legal_name }} ({{ $json.siren }}) — {{ $json.solvency_risk }}",
-        "emailFormat": "text",
-        "text": "=French company flagged during ComplyEU SIRENE + BODACC enrichment.\n\nLegal Name: {{ $json.legal_name }}\nSIREN: {{ $json.siren }}\nTVA Intracom: {{ $json.tva_intracom }}\nStatus: {{ $json.status }}\nBODACC Solvency Risk: {{ $json.solvency_risk }}\nE-Invoicing Phase: {{ $json.e_invoicing_phase }}\nCity: {{ $json.city }}\n\nReview credit terms before shipping or extending net payment terms."
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.credit_tier }}",
+                    "rightValue": "CREDIT_BLOCK",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CREDIT_BLOCK"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.credit_tier }}",
+                    "rightValue": "WATCH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "WATCH"
+            }
+          ]
+        },
+        "options": {}
       },
-      "id": "node-alert-credit",
-      "name": "Alert Credit Risk Team",
+      "id": "node-route-credit",
+      "name": "Route Credit & Insolvency Risk",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3000,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_CREDIT_SLACK_CHANNEL_ID"
+        },
+        "text": "=:warning: *CREDIT_BLOCK* — {{ $json.legal_name }} (SIREN `{{ $json.siren }}`)\nStatus: {{ $json.status }} | BODACC: {{ $json.solvency_risk }}\nE-Invoicing: {{ $json.e_invoicing_wave }} | Hold net payment terms.",
+        "otherOptions": {}
+      },
+      "id": "node-slack-credit",
+      "name": "Post Credit Alert to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3260,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "credit@example.com",
+        "toEmail": "credit@example.com",
+        "subject": "=[CREDIT_BLOCK] {{ $json.legal_name }} ({{ $json.siren }})",
+        "emailFormat": "html",
+        "html": "=<h2>BODACC / Status Credit Block</h2><p><b>Legal Name:</b> {{ $json.legal_name }}<br><b>SIREN:</b> {{ $json.siren }} | <b>VAT:</b> {{ $json.tva_intracom }}<br><b>Status:</b> {{ $json.status }} | <b>BODACC:</b> {{ $json.solvency_risk }}<br><b>E-Invoicing Wave:</b> {{ $json.e_invoicing_wave }}</p>"
+      },
+      "id": "node-email-credit",
+      "name": "Email Credit Risk Team (HTML)",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
-      "position": [2080, 220]
+      "position": [
+        3480,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "credit@example.com",
+        "toEmail": "={{ $json.account_manager_email || 'credit@example.com' }}",
+        "subject": "=[WATCH] Credit Review: {{ $json.legal_name }} ({{ $json.siren }})",
+        "emailFormat": "text",
+        "text": "=Company placed on credit WATCH.\n\nName: {{ $json.legal_name }}\nSIREN: {{ $json.siren }}\nBODACC Risk: {{ $json.solvency_risk }}\nCredit Limit EUR: {{ $json.credit_limit_eur }}\nE-Invoicing Wave: {{ $json.e_invoicing_wave }}"
+      },
+      "id": "node-notify-am",
+      "name": "Notify Account Manager",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3260,
+        230
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json || {});\nif (!items.length) return [];\nlet block = 0, watch = 0, std = 0, w1 = 0, w2 = 0;\nfor (const r of items) {\n  if (r.credit_tier === 'CREDIT_BLOCK') block++;\n  else if (r.credit_tier === 'WATCH') watch++;\n  else std++;\n  if (String(r.e_invoicing_wave).includes('WAVE_1')) w1++;\n  else w2++;\n}\nconst rows = items.slice(0, 30).map(r =>\n  `<tr><td style=\"padding:6px;border:1px solid #e5e7eb\">${r.legal_name}</td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.siren}</td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\"><b>${r.credit_tier}</b></td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.solvency_risk || 'LOW'}</td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.e_invoicing_wave}</td></tr>`\n).join('');\nconst html = `<h2>ComplyEU Weekly French KYB &amp; E-Invoicing Digest</h2>` +\n  `<p><b>Total Enriched:</b> ${items.length} | <b style=\"color:#b91c1c\">CREDIT_BLOCK:</b> ${block} | ` +\n  `<b style=\"color:#b45309\">WATCH:</b> ${watch} | <b style=\"color:#15803d\">STANDARD:</b> ${std}</p>` +\n  `<p><b>E-Invoicing Wave 1 (2026 GE/ETI):</b> ${w1} | <b>Wave 2 (2027 PME/TPE):</b> ${w2}</p>` +\n  `<table style=\"border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px\">` +\n  `<thead><tr style=\"background:#f3f4f6\"><th>Legal Name</th><th>SIREN</th><th>Credit Tier</th><th>BODACC</th><th>E-Invoicing Wave</th></tr></thead>` +\n  `<tbody>${rows}</tbody></table>`;\nreturn [{ json: { total: items.length, block, watch, w1, w2, html } }];"
+      },
+      "id": "node-kpi",
+      "name": "Compile E-Invoicing & Credit KPIs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        410
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "credit@example.com",
+        "toEmail": "credit@example.com",
+        "subject": "=[ComplyEU France KYB] {{ $json.total }} enriched ({{ $json.block }} blocked)",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}"
+      },
+      "id": "node-digest",
+      "name": "Send Weekly French KYB Digest",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3260,
+        410
+      ]
     }
   ],
   "connections": {
-    "Manual Trigger": {
+    "French Company KYB Intake Form": {
       "main": [
         [
-          { "node": "Read French Companies from Google Sheets", "type": "main", "index": 0 }
+          {
+            "node": "Normalize Intake Row",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Weekly Schedule": {
+    "Normalize Intake Row": {
       "main": [
         [
-          { "node": "Read French Companies from Google Sheets", "type": "main", "index": 0 }
+          {
+            "node": "Append Intake Company to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Intake Company to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Validate French Identifiers & Freshness",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Monday 06:30 Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read French Companies from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read French Companies from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Read French Companies from Google Sheets": {
       "main": [
         [
-          { "node": "Filter Unenriched Companies", "type": "main", "index": 0 }
+          {
+            "node": "Validate French Identifiers & Freshness",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Filter Unenriched Companies": {
+    "Validate French Identifiers & Freshness": {
       "main": [
         [
-          { "node": "Build Bulk SIREN Batch", "type": "main", "index": 0 }
+          {
+            "node": "Split Valid vs Incomplete Companies",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Build Bulk SIREN Batch": {
+    "Split Valid vs Incomplete Companies": {
       "main": [
         [
-          { "node": "Run ComplyEU France KYB Bulk", "type": "main", "index": 0 }
+          {
+            "node": "Deduplicate & Chunk SIRENE Batches (100/req)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Incomplete French Rows",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Deduplicate & Chunk SIRENE Batches (100/req)": {
+      "main": [
+        [
+          {
+            "node": "Run ComplyEU France KYB Bulk",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Run ComplyEU France KYB Bulk": {
       "main": [
         [
-          { "node": "Format French KYB Row", "type": "main", "index": 0 }
+          {
+            "node": "Compute Credit & E-Invoicing Readiness Tier",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format SIRENE API Error",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Format French KYB Row": {
+    "Format SIRENE API Error": {
       "main": [
         [
-          { "node": "Update Company Row in Google Sheets", "type": "main", "index": 0 }
+          {
+            "node": "Log Error to KYB_Errors Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error to KYB_Errors Sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert Ops on SIRENE API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compute Credit & E-Invoicing Readiness Tier": {
+      "main": [
+        [
+          {
+            "node": "Update Company Row in Google Sheets",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Update Company Row in Google Sheets": {
       "main": [
         [
-          { "node": "Check BODACC Insolvency Risk", "type": "main", "index": 0 }
+          {
+            "node": "Append Enrichment Audit Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route Credit & Insolvency Risk",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compile E-Invoicing & Credit KPIs",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Check BODACC Insolvency Risk": {
+    "Route Credit & Insolvency Risk": {
       "main": [
         [
-          { "node": "Alert Credit Risk Team", "type": "main", "index": 0 }
+          {
+            "node": "Post Credit Alert to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Credit Risk Team (HTML)",
+            "type": "main",
+            "index": 0
+          }
         ],
-        []
+        [
+          {
+            "node": "Notify Account Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compile E-Invoicing & Credit KPIs": {
+      "main": [
+        [
+          {
+            "node": "Send Weekly French KYB Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
       ]
     }
   },

@@ -1,65 +1,200 @@
 {
-  "name": "Daily EU TED, France BOAMP & UK Public Tenders Alert (Google Sheets + Apify)",
+  "name": "Enterprise Daily EU TED, France BOAMP & UK Public Tenders Monitor (Form + Sheets + Slack)",
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow runs every morning to monitor **new open public tenders** across **EU-27 TED v3**, **France BOAMP**, and **UK Contracts Finder OCDS** using the **ComplyEU Public Tenders Apify Actor** (`comply-eu/eu-public-tenders-procurement-mcp`). It fetches notices matching your keywords, reads previously seen `notice_id` values from a Google Sheet, filters out duplicates, appends only brand-new open bids, and sends a clean email digest to your bid team.\n\n### Setup\n1. Create a Google Sheet tab named `Tenders` with columns: `source_portal`, `notice_id`, `title`, `buyer_name`, `country_code`, `cpv_codes`, `estimated_value`, `currency`, `published_date`, `deadline_date`, `status`, `notice_url`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in both Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU EU/FR/UK Public Tenders**, add a **Header Auth** credential with name `Authorization` and value `Bearer <your-apify-token>`.\n4. Configure **SMTP** credentials and replace `procurement@yourcompany.com` in the email alert node.\n\n### Customization\nAdjust the `keywords`, `countries`, `cpvCodes`, and `franceDepartment` fields inside the Apify HTTP request body, or swap the email digest node for Slack, Teams, or your CRM webhook.",
-        "height": 400,
-        "width": 520,
-        "color": 3
+        "content": "### How it works\nThis workflow monitors **open public tenders** across **EU-27 TED v3**, **France BOAMP**, and **UK Contracts Finder OCDS** using the **ComplyEU Public Tenders Apify Actor** (`comply-eu/eu-public-tenders-procurement-mcp`). It supports both an **on-demand Form Trigger** and a weekday 08:00 schedule, validates non-empty search criteria (logging invalid submissions to `Invalid_Searches`), deduplicates notices against your existing `Tenders` sheet, scores each bid (`HIGH`/`MEDIUM`/`LOW`) by deadline urgency and estimated value, routes API errors to `Tender_Errors` with ops alerts, logs every new opportunity in `Tender_Log`, pushes `HIGH` bids to Slack + email, and sends a structured HTML daily digest.\n\n### Setup\n1. Create a Google Sheet with tabs: `Tenders`, `Tender_Log`, `Tender_Errors`, and `Invalid_Searches`. Add headers to `Tenders`: `source_portal`, `notice_id`, `bid_priority`, `fit_score`, `title`, `buyer_name`, `country_code`, `cpv_codes`, `estimated_value`, `currency`, `published_date`, `deadline_date`, `status`, `notice_url`, `logged_at_utc`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU EU/FR/UK Public Tenders**, add **Header Auth** (`Authorization: Bearer <token>`).\n4. Connect **SMTP** and **Slack OAuth2**, then replace `@example.com` and `YOUR_BIDS_SLACK_CHANNEL_ID`.\n\n### Customization\nEdit default keywords, CPV codes, or lookback window in **Set Default Search Criteria**, and tune the value/deadline scoring rules inside **Deduplicate & Score Bid Fit**.",
+        "height": 620,
+        "width": 500
       },
       "id": "note-overview",
       "name": "Overview Note",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-260, 40]
+      "position": [
+        -520,
+        0
+      ]
     },
     {
       "parameters": {
-        "content": "## 1. Daily Trigger & Fetch Notices\nRuns manually or every weekday at 08:00. Calls EU TED v3, France BOAMP, and UK Contracts Finder in one HTTP call (`$0.005`/notice, `$0` start fee).",
-        "height": 340,
-        "width": 540,
-        "color": 4
+        "content": "## 1. Intake & Validation\nAccepts on-demand Form queries or weekday 08:00 schedule; logs invalid empty criteria to `Invalid_Searches`.",
+        "height": 460,
+        "width": 740,
+        "color": 7
       },
       "id": "note-sec-1",
-      "name": "Section 1: Daily Trigger & Fetch Notices",
+      "name": "Section 1: Intake & Validation",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [320, 120]
+      "position": [
+        40,
+        20
+      ]
     },
     {
       "parameters": {
-        "content": "## 2. Deduplicate Against Google Sheet\nReads existing `notice_id` values from your `Tenders` sheet and keeps only newly published open tenders so you never alert twice.",
-        "height": 340,
-        "width": 560,
-        "color": 5
+        "content": "## 2. Fetch & Error Handling\nReads existing notices, builds one payload, calls ComplyEU Tenders with retries + error logging.",
+        "height": 520,
+        "width": 740,
+        "color": 7
       },
       "id": "note-sec-2",
-      "name": "Section 2: Deduplicate Against Google Sheet",
+      "name": "Section 2: Fetch & Error Handling",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [900, 120]
+      "position": [
+        820,
+        20
+      ]
     },
     {
       "parameters": {
-        "content": "## 3. Save & Email Digest\nAppends new open tenders to Google Sheets, formats a compact procurement summary, and emails your bid team automatically.",
-        "height": 340,
-        "width": 660,
-        "color": 6
+        "content": "### Setup Warning\nAttach **Header Auth** (`Authorization: Bearer <token>`) on the HTTP node and replace `YOUR_GOOGLE_SHEET_ID`, `@example.com`, and `YOUR_BIDS_SLACK_CHANNEL_ID`.",
+        "height": 145,
+        "width": 420,
+        "color": 3
       },
-      "id": "note-sec-3",
-      "name": "Section 3: Save & Email Digest",
+      "id": "note-warn-apify",
+      "name": "Warning: Set Apify Token & IDs",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [1500, 120]
+      "position": [
+        1040,
+        -150
+      ]
     },
     {
-      "parameters": {},
-      "id": "node-manual",
-      "name": "Manual Trigger",
-      "type": "n8n-nodes-base.manualTrigger",
+      "parameters": {
+        "content": "## 3. Dedupe & Bid Scoring\nRemoves previously seen `notice_id` values and scores bid fit (`HIGH`/`MEDIUM`/`LOW`).",
+        "height": 420,
+        "width": 400,
+        "color": 7
+      },
+      "id": "note-sec-3",
+      "name": "Section 3: Dedupe & Bid Scoring",
+      "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [360, 220]
+      "position": [
+        1600,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Sheet Sync & Audit\nAppends new opportunities to `Tenders` and records full history in `Tender_Log`.",
+        "height": 420,
+        "width": 420,
+        "color": 7
+      },
+      "id": "note-sec-4",
+      "name": "Section 4: Sheet Sync & Audit",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2040,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Alerts & HTML Digest\nEscalates `HIGH`-priority tenders to Slack + email and sends a structured daily procurement digest.",
+        "height": 500,
+        "width": 680,
+        "color": 7
+      },
+      "id": "note-sec-5",
+      "name": "Section 5: Alerts & Digest",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2500,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "EU/FR/UK Public Tenders Search",
+        "formDescription": "Run an instant cross-portal search across EU-27 TED v3, France BOAMP, and UK Contracts Finder.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Keywords (comma-separated)",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Countries (e.g. FR, DE, GB)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "CPV Codes (comma-separated)",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Published Days Back",
+              "fieldType": "number",
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-form",
+      "name": "On-Demand Tender Search Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        110
+      ],
+      "webhookId": "complyeu-tenders-search-form"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nf-1",
+              "name": "keywords",
+              "value": "={{ $json['Keywords (comma-separated)'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-2",
+              "name": "countries",
+              "value": "={{ $json['Countries (e.g. FR, DE, GB)'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-3",
+              "name": "cpv_codes",
+              "value": "={{ $json['CPV Codes (comma-separated)'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-4",
+              "name": "published_days_back",
+              "value": "={{ Number($json['Published Days Back'] || 7) }}",
+              "type": "number"
+            },
+            {
+              "id": "nf-5",
+              "name": "source_channel",
+              "value": "form",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-norm-form",
+      "name": "Normalize Form Criteria",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        110
+      ]
     },
     {
       "parameters": {
@@ -73,38 +208,132 @@
         }
       },
       "id": "node-schedule",
-      "name": "Daily 08:00 Schedule",
+      "name": "Weekday 08:00 Schedule",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
-      "position": [360, 340]
+      "position": [
+        80,
+        270
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        380
+      ]
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://api.apify.com/v2/acts/comply-eu~eu-public-tenders-procurement-mcp/run-sync-get-dataset-items",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
+        "assignments": {
+          "assignments": [
             {
-              "name": "Content-Type",
-              "value": "application/json"
+              "id": "nd-1",
+              "name": "keywords",
+              "value": "software, logiciel, cloud",
+              "type": "string"
+            },
+            {
+              "id": "nd-2",
+              "name": "countries",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "nd-3",
+              "name": "cpv_codes",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "nd-4",
+              "name": "published_days_back",
+              "value": 3,
+              "type": "number"
+            },
+            {
+              "id": "nd-5",
+              "name": "source_channel",
+              "value": "schedule",
+              "type": "string"
             }
           ]
         },
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ keywords: ['software', 'logiciel', 'cloud'], countries: [], cpvCodes: [], publishedDaysBack: 3, openOnly: true, maxResults: 50 }) }}",
-        "options": {
-          "timeout": 180000
-        }
+        "options": {}
       },
-      "id": "node-fetch-tenders",
-      "name": "Run ComplyEU EU/FR/UK Public Tenders",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [600, 220]
+      "id": "node-defaults",
+      "name": "Set Default Search Criteria",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json.keywords || '').trim().length >= 2 || String($json.cpv_codes || '').trim().length >= 2 }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-val-criteria",
+      "name": "Validate Search Criteria",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        520,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Invalid_Searches"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-log-invalid",
+      "name": "Log Invalid Search Criteria",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        370
+      ]
     },
     {
       "parameters": {
@@ -125,17 +354,158 @@
       "name": "Read Existing Notices from Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [600, 350]
+      "alwaysOutputData": true,
+      "position": [
+        860,
+        180
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const existingIds = new Set(\n  $('Read Existing Notices from Google Sheets').all()\n    .map(i => `${String(i.json.source_portal || '').trim()}:${String(i.json.notice_id || '').trim()}`)\n    .filter(k => k !== ':')\n);\n\nconst fresh = [];\nconst seen = new Set();\nfor (const item of $('Run ComplyEU EU/FR/UK Public Tenders').all()) {\n  const portal = String(item.json.source_portal || '').trim();\n  const id = String(item.json.notice_id || '').trim();\n  if (!id) continue;\n  const key = `${portal}:${id}`;\n  if (existingIds.has(key) || seen.has(key)) continue;\n  seen.add(key);\n  fresh.push({\n    json: {\n      source_portal: portal,\n      notice_id: id,\n      title: item.json.title || '',\n      buyer_name: item.json.buyer_name || '',\n      country_code: item.json.country_code || '',\n      cpv_codes: Array.isArray(item.json.cpv_codes) ? item.json.cpv_codes.join(', ') : '',\n      estimated_value: item.json.estimated_value ?? '',\n      currency: item.json.currency || '',\n      published_date: item.json.published_date || '',\n      deadline_date: item.json.deadline_date || '',\n      status: item.json.status || '',\n      notice_url: item.json.notice_url || ''\n    }\n  });\n}\nreturn fresh;"
+        "jsCode": "const c = $('Validate Search Criteria').first().json || {};\nconst splitList = (v) => String(v || '').split(',').map(s => s.trim()).filter(Boolean);\nconst keywords = splitList(c.keywords);\nconst countries = splitList(c.countries).map(s => s.toUpperCase());\nconst cpvCodes = splitList(c.cpv_codes);\nconst days = Math.min(Math.max(Number(c.published_days_back || 3), 1), 90);\nreturn [{\n  json: {\n    keywords: keywords.length ? keywords : ['software', 'logiciel', 'cloud'],\n    countries,\n    cpvCodes,\n    publishedDaysBack: days,\n    openOnly: true,\n    maxResults: 50\n  }\n}];"
       },
-      "id": "node-dedupe",
-      "name": "Deduplicate New Open Tenders",
+      "id": "node-build-req",
+      "name": "Build Tenders Request Payload",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1080, 280]
+      "position": [
+        1060,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/comply-eu~eu-public-tenders-procurement-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 180000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "node-fetch-tenders",
+      "name": "Run ComplyEU EU/FR/UK Public Tenders",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "position": [
+        1280,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "te-1",
+              "name": "error_timestamp_utc",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "te-2",
+              "name": "workflow_stage",
+              "value": "Run ComplyEU EU/FR/UK Public Tenders",
+              "type": "string"
+            },
+            {
+              "id": "te-3",
+              "name": "error_message",
+              "value": "={{ $json.error ? ($json.error.message || JSON.stringify($json.error)) : 'HTTP request failed after retries' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-fmt-err",
+      "name": "Format Tender API Error",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1080,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tender_Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-log-err",
+      "name": "Log Error to Tender_Errors Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1280,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ops@example.com",
+        "toEmail": "ops@example.com",
+        "subject": "=[OPS ALERT] ComplyEU Tenders API error",
+        "emailFormat": "text",
+        "text": "=ComplyEU Public Tenders API call failed after 3 retries.\n\nTimestamp: {{ $json.error_timestamp_utc }}\nError: {{ $json.error_message }}"
+      },
+      "id": "node-alert-ops",
+      "name": "Alert Ops on Tender API Error",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1460,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const existingIds = new Set();\ntry {\n  for (const i of $('Read Existing Notices from Google Sheets').all()) {\n    const k = `${String(i.json.source_portal || '').trim()}:${String(i.json.notice_id || '').trim()}`;\n    if (k !== ':') existingIds.add(k);\n  }\n} catch (_) {}\n\nconst now = Date.now();\nconst fresh = [];\nconst seen = new Set();\n\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  const portal = String(d.source_portal || '').trim();\n  const id = String(d.notice_id || '').trim();\n  if (!id) continue;\n  const key = `${portal}:${id}`;\n  if (existingIds.has(key) || seen.has(key)) continue;\n  seen.add(key);\n\n  let fitScore = 40;\n  const value = Number(d.estimated_value || 0) || 0;\n  if (value >= 500000) fitScore += 30;\n  else if (value >= 100000) fitScore += 20;\n  else if (value >= 25000) fitScore += 10;\n\n  const deadlineTs = Date.parse(String(d.deadline_date || ''));\n  if (Number.isFinite(deadlineTs)) {\n    const daysLeft = Math.ceil((deadlineTs - now) / 86400000);\n    if (daysLeft >= 5 && daysLeft <= 21) fitScore += 20;\n    else if (daysLeft > 21) fitScore += 10;\n  }\n\n  const titleLower = String(d.title || '').toLowerCase();\n  if (/cloud|saas|software|logiciel|ai|cyber|data/.test(titleLower)) fitScore += 10;\n  fitScore = Math.min(fitScore, 100);\n  const priority = fitScore >= 75 ? 'HIGH' : (fitScore >= 55 ? 'MEDIUM' : 'LOW');\n\n  fresh.push({\n    json: {\n      source_portal: portal,\n      notice_id: id,\n      bid_priority: priority,\n      fit_score: fitScore,\n      title: String(d.title || ''),\n      buyer_name: String(d.buyer_name || ''),\n      country_code: String(d.country_code || ''),\n      cpv_codes: Array.isArray(d.cpv_codes) ? d.cpv_codes.join(', ') : String(d.cpv_codes || ''),\n      estimated_value: value || '',\n      currency: String(d.currency || ''),\n      published_date: String(d.published_date || ''),\n      deadline_date: String(d.deadline_date || ''),\n      status: String(d.status || ''),\n      notice_url: String(d.notice_url || ''),\n      logged_at_utc: new Date(now).toISOString()\n    }\n  });\n}\nreturn fresh;"
+      },
+      "id": "node-dedupe",
+      "name": "Deduplicate & Score Bid Fit",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        180
+      ]
     },
     {
       "parameters": {
@@ -160,82 +530,363 @@
       "name": "Append New Tenders to Google Sheets",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
-      "position": [1560, 280]
+      "position": [
+        2080,
+        180
+      ]
     },
     {
       "parameters": {
-        "jsCode": "const items = $input.all();\nif (!items.length) return [];\nconst lines = items.slice(0, 25).map((i, idx) => {\n  const d = i.json;\n  return `${idx + 1}. [${d.source_portal} | ${d.country_code}] ${d.title}\\n   Buyer: ${d.buyer_name || 'N/A'} | Deadline: ${d.deadline_date || 'N/A'}\\n   URL: ${d.notice_url}`;\n});\nconst extra = items.length > 25 ? `\\n...and ${items.length - 25} more notice(s) in your Google Sheet.` : '';\nreturn [{ json: { count: items.length, digestText: lines.join('\\n\\n') + extra } }];"
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tender_Log"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
       },
-      "id": "node-format-digest",
-      "name": "Format Tender Digest",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1780, 280]
+      "id": "node-tender-log",
+      "name": "Append Tender Audit Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2280,
+        100
+      ]
     },
     {
       "parameters": {
-        "fromEmail": "procurement@yourcompany.com",
-        "toEmail": "procurement@yourcompany.com",
-        "subject": "=[ComplyEU Tenders] {{ $json.count }} new open EU/FR/UK public bid(s)",
-        "emailFormat": "text",
-        "text": "=New open public procurement notices found and appended to your Google Sheet:\n\n{{ $json.digestText }}"
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.bid_priority }}",
+                    "rightValue": "HIGH",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "HIGH"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.bid_priority }}",
+                    "rightValue": "MEDIUM",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MEDIUM"
+            }
+          ]
+        },
+        "options": {}
       },
-      "id": "node-send-email",
-      "name": "Send Daily Tender Alert Email",
+      "id": "node-route-bid",
+      "name": "Route High-Priority Bids",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2540,
+        180
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_BIDS_SLACK_CHANNEL_ID"
+        },
+        "text": "=:dart: *HIGH Priority Tender* ({{ $json.source_portal }} | Fit {{ $json.fit_score }}/100)\n*{{ $json.title }}*\nBuyer: {{ $json.buyer_name || 'N/A' }} | Deadline: {{ $json.deadline_date || 'N/A' }}\n{{ $json.notice_url }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack-bid",
+      "name": "Post High-Value Bid to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        2780,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "procurement@example.com",
+        "toEmail": "procurement@example.com",
+        "subject": "=[URGENT BID | Fit {{ $json.fit_score }}] {{ $json.title }}",
+        "emailFormat": "html",
+        "html": "=<h2>High-Priority Public Tender</h2><p><b>Portal:</b> {{ $json.source_portal }} | <b>Country:</b> {{ $json.country_code }}<br><b>Buyer:</b> {{ $json.buyer_name || 'N/A' }}<br><b>Estimated Value:</b> {{ $json.estimated_value || 'N/A' }} {{ $json.currency }}<br><b>Deadline:</b> {{ $json.deadline_date || 'N/A' }}</p><p><a href=\"{{ $json.notice_url }}\">Open Official Notice</a></p>"
+      },
+      "id": "node-email-bid",
+      "name": "Email Bid Lead (Urgent)",
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
-      "position": [1990, 280]
+      "position": [
+        2980,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json || {});\nif (!items.length) return [];\nconst counts = { EU_TED: 0, FR_BOAMP: 0, UK_CONTRACTS_FINDER: 0, OTHER: 0 };\nlet highCount = 0;\nfor (const r of items) {\n  if (r.bid_priority === 'HIGH') highCount++;\n  const p = String(r.source_portal || 'OTHER');\n  if (counts[p] !== undefined) counts[p]++;\n  else counts.OTHER++;\n}\nconst rows = items.slice(0, 30).map(r =>\n  `<tr><td style=\"padding:6px;border:1px solid #e5e7eb\">${r.source_portal}</td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\"><b>${r.bid_priority}</b> (${r.fit_score})</td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\"><a href=\"${r.notice_url}\">${r.title}</a></td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.buyer_name || 'N/A'}</td>` +\n  `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.deadline_date || 'N/A'}</td></tr>`\n).join('');\nconst html = `<h2>ComplyEU Daily Public Tenders Digest</h2>` +\n  `<p><b>Total New:</b> ${items.length} | <b>HIGH Priority:</b> ${highCount} | ` +\n  `TED: ${counts.EU_TED} | BOAMP: ${counts.FR_BOAMP} | UK CF: ${counts.UK_CONTRACTS_FINDER}</p>` +\n  `<table style=\"border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px\">` +\n  `<thead><tr style=\"background:#f3f4f6\"><th>Portal</th><th>Priority</th><th>Title</th><th>Buyer</th><th>Deadline</th></tr></thead>` +\n  `<tbody>${rows}</tbody></table>`;\nreturn [{ json: { count: items.length, highCount, html } }];"
+      },
+      "id": "node-format-digest",
+      "name": "Compile Daily Procurement Digest",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2540,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "procurement@example.com",
+        "toEmail": "procurement@example.com",
+        "subject": "=[ComplyEU Tenders] {{ $json.count }} new bid(s) ({{ $json.highCount }} HIGH priority)",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}"
+      },
+      "id": "node-send-email",
+      "name": "Send Daily Tender Digest Email",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2800,
+        360
+      ]
     }
   ],
   "connections": {
+    "On-Demand Tender Search Form": {
+      "main": [
+        [
+          {
+            "node": "Normalize Form Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Form Criteria": {
+      "main": [
+        [
+          {
+            "node": "Validate Search Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekday 08:00 Schedule": {
+      "main": [
+        [
+          {
+            "node": "Set Default Search Criteria",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Manual Trigger": {
       "main": [
         [
-          { "node": "Run ComplyEU EU/FR/UK Public Tenders", "type": "main", "index": 0 },
-          { "node": "Read Existing Notices from Google Sheets", "type": "main", "index": 0 }
+          {
+            "node": "Set Default Search Criteria",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Daily 08:00 Schedule": {
+    "Set Default Search Criteria": {
       "main": [
         [
-          { "node": "Run ComplyEU EU/FR/UK Public Tenders", "type": "main", "index": 0 },
-          { "node": "Read Existing Notices from Google Sheets", "type": "main", "index": 0 }
+          {
+            "node": "Validate Search Criteria",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Run ComplyEU EU/FR/UK Public Tenders": {
+    "Validate Search Criteria": {
       "main": [
         [
-          { "node": "Deduplicate New Open Tenders", "type": "main", "index": 0 }
+          {
+            "node": "Read Existing Notices from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Invalid Search Criteria",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Read Existing Notices from Google Sheets": {
       "main": [
         [
-          { "node": "Deduplicate New Open Tenders", "type": "main", "index": 0 }
+          {
+            "node": "Build Tenders Request Payload",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Deduplicate New Open Tenders": {
+    "Build Tenders Request Payload": {
       "main": [
         [
-          { "node": "Append New Tenders to Google Sheets", "type": "main", "index": 0 }
+          {
+            "node": "Run ComplyEU EU/FR/UK Public Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ComplyEU EU/FR/UK Public Tenders": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Score Bid Fit",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Tender API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Tender API Error": {
+      "main": [
+        [
+          {
+            "node": "Log Error to Tender_Errors Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error to Tender_Errors Sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert Ops on Tender API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deduplicate & Score Bid Fit": {
+      "main": [
+        [
+          {
+            "node": "Append New Tenders to Google Sheets",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
     "Append New Tenders to Google Sheets": {
       "main": [
         [
-          { "node": "Format Tender Digest", "type": "main", "index": 0 }
+          {
+            "node": "Append Tender Audit Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route High-Priority Bids",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compile Daily Procurement Digest",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
-    "Format Tender Digest": {
+    "Route High-Priority Bids": {
       "main": [
         [
-          { "node": "Send Daily Tender Alert Email", "type": "main", "index": 0 }
+          {
+            "node": "Post High-Value Bid to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Bid Lead (Urgent)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Compile Daily Procurement Digest": {
+      "main": [
+        [
+          {
+            "node": "Send Daily Tender Digest Email",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     }

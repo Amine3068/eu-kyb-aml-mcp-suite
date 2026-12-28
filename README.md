@@ -52,7 +52,9 @@ flowchart LR
 
 ## Quick Start
 
-### Option A — Remote Apify MCP Endpoint (Zero Install)
+### Option A — 1-Click MCP Client Setup (Claude Desktop, Cursor, VS Code, Windsurf)
+
+**Zero install (Remote Apify MCP Endpoint):**
 
 ```json
 {
@@ -65,7 +67,10 @@ flowchart LR
 }
 ```
 
-### Option B — Docker / GHCR OCI Image (`io.github.Amine3068/eu-kyb-aml-mcp-suite`)
+**Local Docker / GHCR (`io.github.Amine3068/eu-kyb-aml-mcp-suite:0.5.0`) — exact file paths:**
+- **Claude Desktop:** `claude_desktop_config.json`
+- **Cursor:** `.cursor/mcp.json`
+- **Windsurf:** `~/.codeium/windsurf/mcp_config.json`
 
 ```json
 {
@@ -78,6 +83,30 @@ flowchart LR
   }
 }
 ```
+
+**VS Code (`.vscode/mcp.json`):**
+
+```json
+{
+  "servers": {
+    "eu-kyb-aml": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.5.0"],
+      "env": { "APIFY_TOKEN": "${input:apify_token}" }
+    }
+  }
+}
+```
+
+### Option B — Live Pre-Configured Apify Task Examples (`5/5` Published)
+
+Try ready-to-run SEO tasks directly in Apify Store with zero setup:
+1. **#4 Supplier 360° Onboarding Audit:** [EU Supplier 360° Onboarding KYB, Peppol & AML Audit](https://apify.com/comply-eu/eu-supplier-kyb-aml-audit-mcp/examples/eu-supplier-360deg-onboarding-kyb-peppol-aml-audit)
+2. **#1 France E-Invoicing & BODACC:** [France E-Invoicing 2026/2027 & BODACC Solvency Checker](https://apify.com/comply-eu/france-company-kyb-mcp/examples/france-e-invoicing-2026-2027-bodacc-solvency-checker)
+3. **#2 EU VIES, Peppol & GLEIF LEI:** [EU VAT (VIES), OpenPeppol & GLEIF LEI Batch Checker](https://apify.com/comply-eu/eu-vies-peppol-lei-kyb-mcp/examples/eu-vat-vies-openpeppol-gleif-lei-batch-checker)
+4. **#3 4-List AML Sanctions Screener:** [OFAC, EU FSF, UN & UK 2026 AML Sanctions Screener](https://apify.com/comply-eu/aml-sanctions-screening-mcp/examples/ofac-eu-fsf-un-uk-2026-aml-sanctions-screener)
+5. **#5 EU/FR/UK Public Tenders Monitor:** [EU, France & UK IT/Cloud Public Tenders Monitor](https://apify.com/comply-eu/eu-public-tenders-procurement-mcp/examples/eu-france-uk-it-cloud-public-tenders-monitor)
 
 ### Option C — Local Installable Python MCP Server (`mcp_server.py`)
 
@@ -98,10 +127,10 @@ python examples/kyb_aml_pipeline.py --company "Qonto" --vat "FR10819489626"
 python examples/kyb_aml_pipeline.py --dry-run
 ```
 
-Ready-to-import **n8n Google Sheets batch workflows** (with sticky-note setup docs & email alerts):
-1. [`examples/n8n_eu_kyb_aml_workflow.json`](examples/n8n_eu_kyb_aml_workflow.json) — Weekly EU Supplier 360° Audit (`BLOCKED` / `MANUAL_REVIEW` alerts)
-2. [`examples/n8n_eu_tenders_daily_monitor.json`](examples/n8n_eu_tenders_daily_monitor.json) — Daily EU TED / France BOAMP / UK Public Tenders Alert Digest
-3. [`examples/n8n_france_sirene_bulk_enrich.json`](examples/n8n_france_sirene_bulk_enrich.json) — Bulk French SIRENE + BODACC + E-Invoicing 2027 Enrichment (`HIGH` / `CLOSED` alerts)
+Ready-to-import **Enterprise v2 n8n workflows** (dual `Form Trigger` + `Schedule` intake, identifier validation & `Incomplete_Rows`, 30-day TTL / chunking, `retryOnFail` + `onError` error logging & ops alerts, immutable `Audit_Log`, Slack + HTML KPI digest):
+1. [`examples/n8n_eu_kyb_aml_workflow.json`](examples/n8n_eu_kyb_aml_workflow.json) — **32 nodes** (`25` functional + `7` sticky notes) — Enterprise EU Supplier 360° KYB, Peppol & 4-List AML Audit
+2. [`examples/n8n_eu_tenders_daily_monitor.json`](examples/n8n_eu_tenders_daily_monitor.json) — **28 nodes** (`21` functional + `7` sticky notes) — Daily EU TED / France BOAMP / UK Public Tenders Monitor with `fit_score`
+3. [`examples/n8n_france_sirene_bulk_enrich.json`](examples/n8n_france_sirene_bulk_enrich.json) — **30 nodes** (`23` functional + `7` sticky notes) — Bulk French SIRENE, BODACC & E-Invoicing 2026/2027 Wave Enrichment
 
 ---
 
