@@ -1,9 +1,9 @@
 {
-  "name": "Enterprise Daily EU TED, France BOAMP & UK Public Tenders Monitor (Form + Sheets + Slack)",
+  "name": "AI-Qualified EU TED, France BOAMP & UK Public Tenders Pipeline with Slack HITL",
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow monitors **open public tenders** across **EU-27 TED v3**, **France BOAMP**, and **UK Contracts Finder OCDS** using the **ComplyEU Public Tenders Apify Actor** (`comply-eu/eu-public-tenders-procurement-mcp`). It supports both an **on-demand Form Trigger** and a weekday 08:00 schedule, validates non-empty search criteria (logging invalid submissions to `Invalid_Searches`), deduplicates notices against your existing `Tenders` sheet, scores each bid (`HIGH`/`MEDIUM`/`LOW`) by deadline urgency and estimated value, routes API errors to `Tender_Errors` with ops alerts, logs every new opportunity in `Tender_Log`, pushes `HIGH` bids to Slack + email, and sends a structured HTML daily digest.\n\n### Setup\n1. Create a Google Sheet with tabs: `Tenders`, `Tender_Log`, `Tender_Errors`, and `Invalid_Searches`. Add headers to `Tenders`: `source_portal`, `notice_id`, `bid_priority`, `fit_score`, `title`, `buyer_name`, `country_code`, `cpv_codes`, `estimated_value`, `currency`, `published_date`, `deadline_date`, `status`, `notice_url`, `logged_at_utc`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU EU/FR/UK Public Tenders**, add **Header Auth** (`Authorization: Bearer <token>`).\n4. Connect **SMTP** and **Slack OAuth2**, then replace `@example.com` and `YOUR_BIDS_SLACK_CHANNEL_ID`.\n\n### Customization\nEdit default keywords, CPV codes, or lookback window in **Set Default Search Criteria**, and tune the value/deadline scoring rules inside **Deduplicate & Score Bid Fit**.",
+        "content": "### How it works\nThis workflow monitors **open public tenders** across **EU-27 TED v3**, **France BOAMP**, and **UK Contracts Finder OCDS** using the **ComplyEU Public Tenders Apify Actor** (`comply-eu/eu-public-tenders-procurement-mcp`). It supports both an **on-demand Form Trigger** and a weekday 08:00 schedule, validates non-empty search criteria (logging invalid submissions to `Invalid_Searches`), deduplicates notices against your existing `Tenders` sheet, scores each bid (`HIGH`/`MEDIUM`/`LOW`) by deadline urgency and estimated value, routes API errors to `Tender_Errors` with ops alerts, logs every new opportunity in `Tender_Log`, pushes `HIGH` bids to Slack + email, and sends a structured HTML daily digest.\n\n### Setup\n1. Import `examples/complyeu_tenders_workbook.xlsx` (tabs + live `KPI_Dashboard`) into Google Sheets. Add headers to `Tenders`: `source_portal`, `notice_id`, `bid_priority`, `fit_score`, `title`, `buyer_name`, `country_code`, `cpv_codes`, `estimated_value`, `currency`, `published_date`, `deadline_date`, `status`, `notice_url`, `logged_at_utc`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU EU/FR/UK Public Tenders**, add **Header Auth** (`Authorization: Bearer <token>`).\n4. Connect **SMTP** and **Slack OAuth2**, then replace `@example.com` and `YOUR_BIDS_SLACK_CHANNEL_ID`.\n\n### Customization\nEdit default keywords, CPV codes, or lookback window in **Set Default Search Criteria**, and tune the value/deadline scoring rules inside **Deduplicate & Score Bid Fit**.",
         "height": 620,
         "width": 500
       },
@@ -692,6 +692,245 @@
         2800,
         360
       ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Evaluate this HIGH-priority public tender strictly using verified data:\nPortal: {{ $json.source_portal }} | Country: {{ $json.country_code }}\nTitle: {{ $json.title }}\nBuyer: {{ $json.buyer_name }}\nCPV: {{ $json.cpv_codes }} | Value: {{ $json.estimated_value }} {{ $json.currency }}\nDeadline: {{ $json.deadline_date }} | URL: {{ $json.notice_url }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a European public procurement capture lead. Output strict JSON Go/No-Go recommendations grounded only in the tender notice."
+        }
+      },
+      "id": "node-tbid-agent",
+      "name": "AI Bid Qualification Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        2760,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "node-tbid-lm",
+      "name": "OpenAI Chat Model — Bid",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        2680,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"bid_summary\": {\n      \"type\": \"string\"\n    },\n    \"go_nogo_recommendation\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"GO\",\n        \"CONDITIONAL_GO\",\n        \"NO_GO\"\n      ]\n    },\n    \"win_themes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"required_certifications\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"bid_summary\",\n    \"go_nogo_recommendation\",\n    \"win_themes\",\n    \"required_certifications\"\n  ]\n}",
+        "autoFix": true
+      },
+      "id": "node-tbid-parser",
+      "name": "Structured Parser — Bid",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2880,
+        250
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_BIDS_SLACK_CHANNEL_ID"
+        },
+        "message": "=:dart: *Bid/No-Bid Decision* — {{ $('Route High-Priority Bids').item.json.title }}\nAI Recommendation: *{{ $json.output.go_nogo_recommendation }}* | Portal: `{{ $('Route High-Priority Bids').item.json.source_portal }}`\n{{ $json.output.bid_summary }}\nWin themes: {{ Array.isArray($json.output.win_themes) ? $json.output.win_themes.join(' · ') : '' }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "approval",
+            "approveLabel": "Approve Bid",
+            "disapproveLabel": "Skip Bid"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 48,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "node-tbid-hitl",
+      "name": "Request Bid/No-Bid Approval (Slack HITL)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3100,
+        80
+      ],
+      "webhookId": "complyeu-tenders-hitl"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ Boolean($json.data && $json.data.approved === true) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-tbid-if",
+      "name": "Check Bid Decision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3320,
+        80
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "tb-1",
+              "name": "notice_id",
+              "value": "={{ $('Route High-Priority Bids').item.json.notice_id }}",
+              "type": "string"
+            },
+            {
+              "id": "tb-2",
+              "name": "source_portal",
+              "value": "={{ $('Route High-Priority Bids').item.json.source_portal }}",
+              "type": "string"
+            },
+            {
+              "id": "tb-3",
+              "name": "bid_decision",
+              "value": "BID_APPROVED",
+              "type": "string"
+            },
+            {
+              "id": "tb-4",
+              "name": "reviewed_by",
+              "value": "Bid Lead (Slack HITL)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-tbid-app",
+      "name": "Mark BID_APPROVED",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3520,
+        10
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ts-1",
+              "name": "notice_id",
+              "value": "={{ $('Route High-Priority Bids').item.json.notice_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ts-2",
+              "name": "source_portal",
+              "value": "={{ $('Route High-Priority Bids').item.json.source_portal }}",
+              "type": "string"
+            },
+            {
+              "id": "ts-3",
+              "name": "bid_decision",
+              "value": "BID_SKIPPED",
+              "type": "string"
+            },
+            {
+              "id": "ts-4",
+              "name": "reviewed_by",
+              "value": "Bid Lead (Slack HITL)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-tbid-skip",
+      "name": "Mark BID_SKIPPED",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3520,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Tenders"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "notice_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-tbid-upd",
+      "name": "Write Bid Decision to Tenders",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        3720,
+        80
+      ]
     }
   ],
   "connections": {
@@ -874,6 +1113,11 @@
             "node": "Email Bid Lead (Urgent)",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "AI Bid Qualification Agent",
+            "type": "main",
+            "index": 0
           }
         ],
         []
@@ -885,6 +1129,90 @@
           {
             "node": "Send Daily Tender Digest Email",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Bid Qualification Agent": {
+      "main": [
+        [
+          {
+            "node": "Request Bid/No-Bid Approval (Slack HITL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Bid/No-Bid Approval (Slack HITL)": {
+      "main": [
+        [
+          {
+            "node": "Check Bid Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Bid Decision": {
+      "main": [
+        [
+          {
+            "node": "Mark BID_APPROVED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark BID_SKIPPED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark BID_APPROVED": {
+      "main": [
+        [
+          {
+            "node": "Write Bid Decision to Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark BID_SKIPPED": {
+      "main": [
+        [
+          {
+            "node": "Write Bid Decision to Tenders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Bid": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Bid Qualification Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Parser — Bid": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Bid Qualification Agent",
+            "type": "ai_outputParser",
             "index": 0
           }
         ]

@@ -1,0 +1,1614 @@
+{
+  "name": "AI-Assisted EU Supplier KYB & AML Onboarding with Human-in-the-Loop Slack Approval",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow delivers an end-to-end **AI-assisted EU supplier KYB & AML onboarding pipeline with Human-in-the-Loop Slack approval**. Suppliers enter via an **n8n Onboarding Form** or weekly **Google Sheets** batch. Rows are format-validated (malformed entries go to `Incomplete_Rows`), checked against a **30-day freshness TTL**, and chunked into 50-item HTTP calls against the ComplyEU 360° engine (used via HTTP Request to enforce batching, retries, and `onError` logging to `Audit_Errors` across INSEE SIRENE, DILA BODACC, EC VIES, OpenPeppol, GLEIF LEI, and US/EU/UN/2026 UK FCDO lists). **Deterministic policy rules** decide `APPROVED`, `MANUAL_REVIEW`, or `BLOCKED` — OpenAI (`gpt-4o-mini`) drafts **legal hold memos** and **review briefs** strictly from verified facts. `MANUAL_REVIEW` suppliers pause at a **Slack Send-and-Wait Approve/Reject gate** before writing `HUMAN_APPROVED` or `HUMAN_REJECTED` back to `Suppliers` and immutable `Audit_Log`.\n\n### Setup\n1. Create a Google Sheet with tabs: `Suppliers`, `Incomplete_Rows`, `Audit_Errors`, and `Audit_Log`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` and connect **Google Sheets OAuth2**.\n3. Attach **Header Auth** (`Authorization: Bearer <token>`) on **Run ComplyEU 360° Batch Audit**.\n4. Connect **OpenAI API**, **Slack OAuth2** (replace `YOUR_COMPLIANCE_SLACK_CHANNEL_ID`), and **SMTP** (`@example.com`).\n\n### Customization\nTune the 30-day TTL, spend thresholds, or swap `gpt-4o-mini` for any chat model.",
+        "height": 680,
+        "width": 520
+      },
+      "id": "note-overview",
+      "name": "Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Dual Intake & Load\nAccepts ad-hoc suppliers via web Form plus scheduled Monday 07:00 Google Sheets batch reads.",
+        "height": 440,
+        "width": 740,
+        "color": 7
+      },
+      "id": "note-sec-1",
+      "name": "Section 1: Dual Intake & Load",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Validate, TTL & Chunk\nChecks EU VAT/SIREN format, skips 30-day fresh approvals, logs invalid rows, chunks batches of 50.",
+        "height": 440,
+        "width": 740,
+        "color": 7
+      },
+      "id": "note-sec-2",
+      "name": "Section 2: Validate, TTL & Chunk",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        820,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Deterministic Screening & Errors\nHTTP Request enforces batching, 3 retries, and `Audit_Errors` alerting across 8 official EU/UK/US registries.",
+        "height": 540,
+        "width": 760,
+        "color": 7
+      },
+      "id": "note-sec-3",
+      "name": "Section 3: Deterministic Screening",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1600,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Setup Warning\nAttach **Header Auth**, **OpenAI**, **Slack**, **Sheets**, and **SMTP** credentials. Replace `YOUR_GOOGLE_SHEET_ID`, `@example.com`, and `YOUR_COMPLIANCE_SLACK_CHANNEL_ID`.",
+        "height": 145,
+        "width": 430,
+        "color": 3
+      },
+      "id": "note-warn-apify",
+      "name": "Warning: Set Credentials & IDs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Sheet Sync & Audit Log\nUpdates canonical `Suppliers` rows and appends immutable baseline history to `Audit_Log`.",
+        "height": 440,
+        "width": 520,
+        "color": 7
+      },
+      "id": "note-sec-4",
+      "name": "Section 4: Sheet Sync & Log",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2400,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. AI Legal Memos & Alerts\nOpenAI summarizes deterministic flags into hold memos (`BLOCKED`) and officer review briefs (`MANUAL_REVIEW`).",
+        "height": 640,
+        "width": 820,
+        "color": 7
+      },
+      "id": "note-sec-5",
+      "name": "Section 5: AI Legal Memos",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2960,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Human-in-the-Loop Approval\nPauses on Slack Approve/Reject buttons, updates `Suppliers` & `Audit_Log`, and notifies the requester.",
+        "height": 560,
+        "width": 1080,
+        "color": 7
+      },
+      "id": "note-sec-6",
+      "name": "Section 6: HITL Slack Approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3820,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "EU Supplier KYB & AML Onboarding",
+        "formDescription": "Submit a supplier name, French SIREN/SIRET, or EU VAT number for automated ComplyEU 360° screening.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Supplier Name, SIREN, or EU VAT",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Requester Email",
+              "fieldType": "email",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Expected Annual Spend (EUR)",
+              "fieldType": "number",
+              "requiredField": false
+            },
+            {
+              "fieldLabel": "Priority",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Standard"
+                  },
+                  {
+                    "option": "Urgent"
+                  }
+                ]
+              },
+              "requiredField": false
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-form-trigger",
+      "name": "Supplier Onboarding Form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        80,
+        110
+      ],
+      "webhookId": "complyeu-supplier-onboarding-form"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nf-1",
+              "name": "supplier_input",
+              "value": "={{ $json['Supplier Name, SIREN, or EU VAT'] }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-2",
+              "name": "requester_email",
+              "value": "={{ $json['Requester Email'] || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-3",
+              "name": "annual_spend_eur",
+              "value": "={{ Number($json['Expected Annual Spend (EUR)'] || 0) }}",
+              "type": "number"
+            },
+            {
+              "id": "nf-4",
+              "name": "priority",
+              "value": "={{ $json['Priority'] || 'Standard' }}",
+              "type": "string"
+            },
+            {
+              "id": "nf-5",
+              "name": "source_channel",
+              "value": "form",
+              "type": "string"
+            },
+            {
+              "id": "nf-6",
+              "name": "decision",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "nf-7",
+              "name": "audited_at_utc",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-norm-form",
+      "name": "Normalize Form Submission",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        300,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Suppliers"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-append-form",
+      "name": "Append Form Supplier to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        520,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 7 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "node-schedule",
+      "name": "Weekly Compliance Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        270
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-manual",
+      "name": "Manual Audit Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        80,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Suppliers"
+        },
+        "options": {}
+      },
+      "id": "node-read-sheet",
+      "name": "Read Suppliers from Google Sheets",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "alwaysOutputData": true,
+      "position": [
+        520,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const now = Date.now();\nconst TTL_MS = 30 * 24 * 60 * 60 * 1000;\nconst EU_VAT_RE = /^(AT|BE|BG|CY|CZ|DE|DK|EE|EL|ES|FI|FR|HR|HU|IE|IT|LT|LU|LV|MT|NL|PL|PT|RO|SE|SI|SK|XI)[A-Z0-9]{4,14}$/i;\nconst SIREN_RE = /^\\d{9}$/;\nconst SIRET_RE = /^\\d{14}$/;\n\nconst results = [];\nfor (const item of $input.all()) {\n  const row = item.json || {};\n  const raw = String(row.supplier_input || '').trim();\n  const compact = raw.replace(/[\\s.-]+/g, '').toUpperCase();\n  const decision = String(row.decision || '').trim().toUpperCase();\n  const auditedAt = Date.parse(String(row.audited_at_utc || ''));\n\n  if (!raw || raw.length < 2 || !/[a-z0-9]/i.test(raw)) {\n    results.push({\n      json: {\n        supplier_input: raw || '(empty)',\n        validation_status: 'INCOMPLETE',\n        identifier_type: 'INVALID',\n        reason: 'Missing or invalid supplier identifier (min 2 alphanumeric chars).',\n        source_channel: String(row.source_channel || 'sheet'),\n        requester_email: String(row.requester_email || '').trim(),\n        annual_spend_eur: Number(row.annual_spend_eur || 0) || 0,\n        priority: String(row.priority || 'Standard'),\n        logged_at_utc: new Date(now).toISOString()\n      }\n    });\n    continue;\n  }\n\n  let identifierType = 'COMPANY_NAME';\n  if (EU_VAT_RE.test(compact)) identifierType = 'EU_VAT';\n  else if (SIRET_RE.test(compact)) identifierType = 'FR_SIRET';\n  else if (SIREN_RE.test(compact)) identifierType = 'FR_SIREN';\n  else if (/^\\d+$/.test(compact)) {\n    results.push({\n      json: {\n        supplier_input: raw,\n        validation_status: 'INCOMPLETE',\n        identifier_type: 'INVALID_NUMERIC',\n        reason: 'Numeric identifier must be a 9-digit SIREN or 14-digit SIRET.',\n        source_channel: String(row.source_channel || 'sheet'),\n        requester_email: String(row.requester_email || '').trim(),\n        annual_spend_eur: Number(row.annual_spend_eur || 0) || 0,\n        priority: String(row.priority || 'Standard'),\n        logged_at_utc: new Date(now).toISOString()\n      }\n    });\n    continue;\n  }\n\n  const isFreshApproved = decision === 'APPROVED' && Number.isFinite(auditedAt) && (now - auditedAt) < TTL_MS;\n  results.push({\n    json: {\n      supplier_input: raw,\n      validation_status: isFreshApproved ? 'FRESH_SKIP' : 'VALID_PENDING',\n      identifier_type: identifierType,\n      reason: isFreshApproved ? 'Approved within last 30 days.' : 'Eligible for 360 compliance audit.',\n      source_channel: String(row.source_channel || 'sheet'),\n      requester_email: String(row.requester_email || '').trim(),\n      annual_spend_eur: Number(row.annual_spend_eur || 0) || 0,\n      priority: String(row.priority || 'Standard'),\n      prior_decision: decision || 'NONE'\n    }\n  });\n}\nreturn results;"
+      },
+      "id": "node-validate",
+      "name": "Validate & Classify Supplier Rows",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        860,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.validation_status }}",
+                    "rightValue": "VALID_PENDING",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "VALID_PENDING"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.validation_status }}",
+                    "rightValue": "INCOMPLETE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "INCOMPLETE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.validation_status }}",
+                    "rightValue": "FRESH_SKIP",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "FRESH_SKIP"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-split-valid",
+      "name": "Split Valid vs Incomplete Rows",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1080,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Incomplete_Rows"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-log-incomplete",
+      "name": "Log Incomplete Rows to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1320,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const MAX_TOTAL = 2000;\nconst CHUNK_SIZE = 50;\nconst seen = new Set();\nconst entries = [];\n\nfor (const item of $input.all()) {\n  const row = item.json || {};\n  const raw = String(row.supplier_input || '').trim();\n  if (!raw) continue;\n  const key = raw.toLowerCase();\n  if (seen.has(key)) continue;\n  seen.add(key);\n  entries.push({\n    supplier_input: raw,\n    identifier_type: String(row.identifier_type || 'COMPANY_NAME'),\n    source_channel: String(row.source_channel || 'sheet'),\n    requester_email: String(row.requester_email || '').trim(),\n    annual_spend_eur: Number(row.annual_spend_eur || 0) || 0,\n    priority: String(row.priority || 'Standard')\n  });\n  if (entries.length >= MAX_TOTAL) break;\n}\n\nif (entries.length === 0) return [];\n\nconst chunks = [];\nfor (let i = 0; i < entries.length; i += CHUNK_SIZE) {\n  const slice = entries.slice(i, i + CHUNK_SIZE);\n  const metaMap = {};\n  for (const e of slice) {\n    metaMap[e.supplier_input.toLowerCase()] = e;\n  }\n  chunks.push({\n    json: {\n      batch_index: Math.floor(i / CHUNK_SIZE) + 1,\n      batch_count: Math.ceil(entries.length / CHUNK_SIZE),\n      suppliers: slice.map(e => e.supplier_input),\n      metaMap\n    }\n  });\n}\nreturn chunks;"
+      },
+      "id": "node-chunk",
+      "name": "Deduplicate & Chunk Batches (50/req)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/comply-eu~eu-supplier-kyb-aml-audit-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ suppliers: $json.suppliers, maxSuppliers: 50, includeFranceRegistry: true, includeEuViesPeppolLei: true, includeAmlSanctions: true, screenDirectorsAml: true, includeFranceGel: false }) }}",
+        "options": {
+          "timeout": 300000,
+          "batching": {
+            "batch": {
+              "batchSize": 1,
+              "batchInterval": 1000
+            }
+          }
+        }
+      },
+      "id": "node-http-apify",
+      "name": "Run ComplyEU 360° Batch Audit",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "position": [
+        1660,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "er-1",
+              "name": "error_timestamp_utc",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "er-2",
+              "name": "workflow_stage",
+              "value": "Run ComplyEU 360° Batch Audit",
+              "type": "string"
+            },
+            {
+              "id": "er-3",
+              "name": "batch_index",
+              "value": "={{ $json.batch_index || 1 }}",
+              "type": "number"
+            },
+            {
+              "id": "er-4",
+              "name": "error_message",
+              "value": "={{ $json.error ? ($json.error.message || JSON.stringify($json.error)) : 'HTTP request failed after retries' }}",
+              "type": "string"
+            },
+            {
+              "id": "er-5",
+              "name": "suppliers_sample",
+              "value": "={{ Array.isArray($json.suppliers) ? $json.suppliers.slice(0, 5).join(', ') : '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-fmt-err",
+      "name": "Format API Error Record",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1880,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Audit_Errors"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-log-err",
+      "name": "Log Error to Audit_Errors Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2080,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "ops@example.com",
+        "toEmail": "ops@example.com",
+        "subject": "=[OPS ALERT] ComplyEU 360° API error on batch {{ $json.batch_index }}",
+        "emailFormat": "text",
+        "text": "=ComplyEU 360° HTTP batch failed after 3 retries.\n\nTimestamp: {{ $json.error_timestamp_utc }}\nStage: {{ $json.workflow_stage }}\nError: {{ $json.error_message }}\nSample Suppliers: {{ $json.suppliers_sample }}\n\nCheck Apify token, rate limits, and Audit_Errors tab."
+      },
+      "id": "node-alert-ops",
+      "name": "Alert Ops on API Error",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2240,
+        380
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const metaByKey = {};\ntry {\n  for (const b of $('Deduplicate & Chunk Batches (50/req)').all()) {\n    const mm = (b.json && b.json.metaMap) || {};\n    for (const [k, v] of Object.entries(mm)) {\n      metaByKey[k] = v;\n    }\n  }\n} catch (_) {}\n\nconst nowIso = new Date().toISOString();\nconst out = [];\nfor (const item of $input.all()) {\n  const d = item.json || {};\n  const inputVal = String(d.input_value || d.supplier_input || '').trim();\n  if (!inputVal) continue;\n  const meta = metaByKey[inputVal.toLowerCase()] || {};\n  const decision = String(d.decision || 'MANUAL_REVIEW').toUpperCase();\n  const score = Number(d.risk_score ?? 0);\n  const spend = Number(meta.annual_spend_eur || 0) || 0;\n  const flags = Array.isArray(d.risk_flags) ? d.risk_flags.join(', ') : String(d.risk_flags || '');\n\n  let policyTier = 'AUTO_CLEARED';\n  if (decision === 'BLOCKED') {\n    policyTier = 'CRITICAL_HOLD';\n  } else if (decision === 'MANUAL_REVIEW') {\n    if (score >= 60 || spend >= 100000 || String(meta.priority).toUpperCase() === 'URGENT') {\n      policyTier = 'SENIOR_COMPLIANCE';\n    } else {\n      policyTier = 'FINANCE_REVIEW';\n    }\n  } else if (spend >= 250000) {\n    policyTier = 'FINANCE_REVIEW';\n  }\n\n  const auditId = `CEU-${nowIso.slice(0, 10).replace(/-/g, '')}-${inputVal.replace(/[^a-z0-9]/gi, '').slice(0, 8).toUpperCase()}`;\n\n  out.push({\n    json: {\n      audit_id: auditId,\n      supplier_input: inputVal,\n      source_channel: String(meta.source_channel || 'sheet'),\n      requester_email: String(meta.requester_email || ''),\n      annual_spend_eur: spend,\n      priority: String(meta.priority || 'Standard'),\n      resolved_name: String(d.resolved_name || ''),\n      country_code: String(d.country_code || ''),\n      vat_number: String(d.vat_number || ''),\n      decision,\n      policy_tier: policyTier,\n      risk_score: score,\n      risk_flags: flags,\n      peppol_ready: d.peppol_ready === null || d.peppol_ready === undefined ? '' : String(d.peppol_ready),\n      aml_verdict: String(d.aml_verdict || ''),\n      directors_screened_count: Number(d.directors_screened_count ?? 0),\n      executive_summary: String(d.executive_summary || ''),\n      audited_at_utc: String(d.audited_at_utc || nowIso)\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "node-enrich",
+      "name": "Enrich Policy Tier & Format Row",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2040,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Suppliers"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "supplier_input"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-update-sheet",
+      "name": "Update Supplier Status in Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2440,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Audit_Log"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-audit-log",
+      "name": "Append Immutable Audit Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2680,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "BLOCKED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "BLOCKED"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "MANUAL_REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "MANUAL_REVIEW"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.decision }}",
+                    "rightValue": "APPROVED",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "APPROVED"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-route-decision",
+      "name": "Route by Policy Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3000,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json.requester_email || '').trim() }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-has-req-email",
+      "name": "Has Requester Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3260,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all().map(i => i.json || {});\nif (!items.length) return [];\n\nlet approved = 0, review = 0, blocked = 0, peppolYes = 0, peppolKnown = 0, scoreSum = 0;\nconst rowsHtml = items.slice(0, 30).map(r => {\n  const dec = String(r.decision || '').toUpperCase();\n  if (dec === 'APPROVED') approved++;\n  else if (dec === 'BLOCKED') blocked++;\n  else review++;\n  const pr = String(r.peppol_ready || '').toLowerCase();\n  if (pr === 'true' || pr === 'false') {\n    peppolKnown++;\n    if (pr === 'true') peppolYes++;\n  }\n  scoreSum += Number(r.risk_score || 0);\n  const color = dec === 'BLOCKED' ? '#b91c1c' : (dec === 'APPROVED' ? '#15803d' : '#b45309');\n  return `<tr><td style=\"padding:6px;border:1px solid #e5e7eb\">${r.supplier_input}</td>` +\n    `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.resolved_name || '-'}</td>` +\n    `<td style=\"padding:6px;border:1px solid #e5e7eb;color:${color};font-weight:bold\">${dec}</td>` +\n    `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.policy_tier}</td>` +\n    `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.risk_score}/100</td>` +\n    `<td style=\"padding:6px;border:1px solid #e5e7eb\">${r.peppol_ready || 'n/a'}</td></tr>`;\n}).join('');\n\nif (items.length > 30) {\n  for (const r of items.slice(30)) {\n    const dec = String(r.decision || '').toUpperCase();\n    if (dec === 'APPROVED') approved++;\n    else if (dec === 'BLOCKED') blocked++;\n    else review++;\n    const pr = String(r.peppol_ready || '').toLowerCase();\n    if (pr === 'true' || pr === 'false') {\n      peppolKnown++;\n      if (pr === 'true') peppolYes++;\n    }\n    scoreSum += Number(r.risk_score || 0);\n  }\n}\n\nconst total = items.length;\nconst avgScore = (scoreSum / total).toFixed(1);\nconst peppolPct = peppolKnown > 0 ? Math.round((peppolYes / peppolKnown) * 100) : 0;\n\nconst html = `<h2>ComplyEU 360° Supplier Audit Digest</h2>` +\n  `<p><b>Total Audited:</b> ${total} | <b style=\"color:#15803d\">Approved:</b> ${approved} | ` +\n  `<b style=\"color:#b45309\">Manual Review:</b> ${review} | <b style=\"color:#b91c1c\">Blocked:</b> ${blocked}</p>` +\n  `<p><b>Avg Compliance Score:</b> ${avgScore}/100 | <b>Peppol Ready:</b> ${peppolPct}% (${peppolYes}/${peppolKnown})</p>` +\n  `<table style=\"border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px\">` +\n  `<thead><tr style=\"background:#f3f4f6\"><th>Input</th><th>Legal Name</th><th>Decision</th><th>Policy Tier</th><th>Score</th><th>Peppol</th></tr></thead>` +\n  `<tbody>${rowsHtml}</tbody></table>` +\n  (total > 30 ? `<p><i>Showing first 30 of ${total} audited suppliers. See Google Sheet tab Audit_Log for complete history.</i></p>` : '');\n\nreturn [{ json: { total, approved, review, blocked, avgScore, peppolPct, html } }];"
+      },
+      "id": "node-kpi",
+      "name": "Compile Executive Compliance KPIs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3000,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "compliance@example.com",
+        "toEmail": "compliance@example.com",
+        "subject": "=[ComplyEU KPI Digest] {{ $json.total }} audited ({{ $json.blocked }} blocked, {{ $json.review }} review)",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}"
+      },
+      "id": "node-digest",
+      "name": "Send Executive Compliance Digest",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3260,
+        740
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are an EU AML & KYB compliance analyst. Draft a concise, strictly factual Legal Hold Memo (max 160 words, plain bullets) using ONLY the verified registry data below. Do NOT invent facts.\n\nAudit ID: {{ $json.audit_id }}\nSupplier: {{ $json.resolved_name || $json.supplier_input }} ({{ $json.country_code || 'N/A' }})\nVAT: {{ $json.vat_number || 'N/A' }}\nDecision: {{ $json.decision }} | Policy Tier: {{ $json.policy_tier }} | Score: {{ $json.risk_score }}/100\nAML Verdict: {{ $json.aml_verdict }}\nDirectors Screened: {{ $json.directors_screened_count }}\nFlags: {{ $json.risk_flags || 'None' }}\nSummary: {{ $json.executive_summary }}\n\nInclude: (1) Reason for immediate payment/onboarding freeze, (2) Verified hits, (3) Required legal next steps."
+      },
+      "id": "node-ai-hold",
+      "name": "Draft Legal Hold Memo (AI)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        3260,
+        90
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "node-lm-hold",
+      "name": "OpenAI Chat Model — Legal Hold",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3260,
+        230
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_COMPLIANCE_SLACK_CHANNEL_ID"
+        },
+        "text": "=:rotating_light: *BLOCKED Supplier — Legal Hold*\n*{{ $('Route by Policy Decision').item.json.resolved_name || $('Route by Policy Decision').item.json.supplier_input }}* (`{{ $('Route by Policy Decision').item.json.audit_id }}` · Score *{{ $('Route by Policy Decision').item.json.risk_score }}/100*)\n\n{{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "node-slack-blocked",
+      "name": "Post Legal Hold to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3540,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "compliance@example.com",
+        "toEmail": "compliance@example.com",
+        "subject": "=[LEGAL HOLD] {{ $('Route by Policy Decision').item.json.resolved_name || $('Route by Policy Decision').item.json.supplier_input }} ({{ $('Route by Policy Decision').item.json.audit_id }})",
+        "emailFormat": "html",
+        "html": "=<h2>Critical Compliance Hold (BLOCKED)</h2><p><b>Audit ID:</b> {{ $('Route by Policy Decision').item.json.audit_id }} | <b>Score:</b> {{ $('Route by Policy Decision').item.json.risk_score }}/100 | <b>Tier:</b> {{ $('Route by Policy Decision').item.json.policy_tier }}</p><pre style='white-space:pre-wrap;font-family:Arial,sans-serif;background:#fef2f2;padding:12px;border-radius:8px'>{{ $json.text }}</pre>"
+      },
+      "id": "node-email-blocked",
+      "name": "Email Legal Hold Dossier",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3540,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a B2B supplier compliance assistant. Write a concise review brief (max 120 words, bullet points) for the compliance officer deciding whether to approve or reject this supplier. Use ONLY the verified data below.\n\nAudit ID: {{ $json.audit_id }}\nSupplier: {{ $json.resolved_name || $json.supplier_input }} ({{ $json.country_code || 'N/A' }})\nAnnual Spend (EUR): {{ $json.annual_spend_eur }}\nPolicy Tier: {{ $json.policy_tier }} | Score: {{ $json.risk_score }}/100\nPeppol Ready: {{ $json.peppol_ready }} | AML: {{ $json.aml_verdict }}\nFlags: {{ $json.risk_flags || 'None' }}\nSummary: {{ $json.executive_summary }}\n\nEnd with 2 specific verification checks the officer should confirm before clicking Approve."
+      },
+      "id": "node-ai-review",
+      "name": "Draft Review Brief (AI)",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        3260,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "node-lm-review",
+      "name": "OpenAI Chat Model — Review Brief",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3260,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "compliance@example.com",
+        "toEmail": "={{ $json.requester_email }}",
+        "subject": "=[APPROVED] Supplier Cleared: {{ $json.resolved_name || $json.supplier_input }}",
+        "emailFormat": "html",
+        "html": "=<p>Your supplier <b>{{ $json.resolved_name || $json.supplier_input }}</b> passed automated ComplyEU 360° KYB &amp; AML screening (Audit ID: <code>{{ $json.audit_id }}</code>).</p><p><b>Score:</b> {{ $json.risk_score }}/100 | <b>Peppol Ready:</b> {{ $json.peppol_ready }} | <b>Policy Tier:</b> {{ $json.policy_tier }}</p>"
+      },
+      "id": "node-email-approved",
+      "name": "Email Requester (Auto-Approved)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        3540,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_COMPLIANCE_SLACK_CHANNEL_ID"
+        },
+        "message": "=:mag: *Manual Compliance Review Required*\nSupplier: *{{ $('Route by Policy Decision').item.json.resolved_name || $('Route by Policy Decision').item.json.supplier_input }}* (`{{ $('Route by Policy Decision').item.json.audit_id }}`)\nTier: `{{ $('Route by Policy Decision').item.json.policy_tier }}` | Score: *{{ $('Route by Policy Decision').item.json.risk_score }}/100* | Spend: €{{ $('Route by Policy Decision').item.json.annual_spend_eur }}\n\n{{ $json.text }}\n\nPlease Approve or Reject supplier onboarding below.",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "approval",
+            "approveLabel": "Approve Supplier",
+            "disapproveLabel": "Reject Supplier"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 48,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "node-slack-hitl",
+      "name": "Request Compliance Officer Approval (HITL)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3880,
+        260
+      ],
+      "webhookId": "complyeu-hitl-slack-approval"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ Boolean($json.data && $json.data.approved === true) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-hitl-if",
+      "name": "Check HITL Approval Decision",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4100,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ha-1",
+              "name": "audit_id",
+              "value": "={{ $('Route by Policy Decision').item.json.audit_id }}",
+              "type": "string"
+            },
+            {
+              "id": "ha-2",
+              "name": "supplier_input",
+              "value": "={{ $('Route by Policy Decision').item.json.supplier_input }}",
+              "type": "string"
+            },
+            {
+              "id": "ha-3",
+              "name": "resolved_name",
+              "value": "={{ $('Route by Policy Decision').item.json.resolved_name }}",
+              "type": "string"
+            },
+            {
+              "id": "ha-4",
+              "name": "requester_email",
+              "value": "={{ $('Route by Policy Decision').item.json.requester_email }}",
+              "type": "string"
+            },
+            {
+              "id": "ha-5",
+              "name": "policy_tier",
+              "value": "={{ $('Route by Policy Decision').item.json.policy_tier }}",
+              "type": "string"
+            },
+            {
+              "id": "ha-6",
+              "name": "decision",
+              "value": "HUMAN_APPROVED",
+              "type": "string"
+            },
+            {
+              "id": "ha-7",
+              "name": "reviewed_by",
+              "value": "Compliance Officer (Slack HITL)",
+              "type": "string"
+            },
+            {
+              "id": "ha-8",
+              "name": "audited_at_utc",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-hitl-approve",
+      "name": "Apply HUMAN_APPROVED Decision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4320,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "hr-1",
+              "name": "audit_id",
+              "value": "={{ $('Route by Policy Decision').item.json.audit_id }}",
+              "type": "string"
+            },
+            {
+              "id": "hr-2",
+              "name": "supplier_input",
+              "value": "={{ $('Route by Policy Decision').item.json.supplier_input }}",
+              "type": "string"
+            },
+            {
+              "id": "hr-3",
+              "name": "resolved_name",
+              "value": "={{ $('Route by Policy Decision').item.json.resolved_name }}",
+              "type": "string"
+            },
+            {
+              "id": "hr-4",
+              "name": "requester_email",
+              "value": "={{ $('Route by Policy Decision').item.json.requester_email }}",
+              "type": "string"
+            },
+            {
+              "id": "hr-5",
+              "name": "policy_tier",
+              "value": "={{ $('Route by Policy Decision').item.json.policy_tier }}",
+              "type": "string"
+            },
+            {
+              "id": "hr-6",
+              "name": "decision",
+              "value": "HUMAN_REJECTED",
+              "type": "string"
+            },
+            {
+              "id": "hr-7",
+              "name": "reviewed_by",
+              "value": "Compliance Officer (Slack HITL)",
+              "type": "string"
+            },
+            {
+              "id": "hr-8",
+              "name": "audited_at_utc",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-hitl-reject",
+      "name": "Apply HUMAN_REJECTED Decision",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4320,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Suppliers"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "supplier_input"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-hitl-sheet",
+      "name": "Write HITL Decision to Suppliers",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4540,
+        260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Audit_Log"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-hitl-log",
+      "name": "Log HITL Decision to Audit_Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4740,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": false,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json.requester_email || '').trim() }}",
+              "rightValue": "@",
+              "operator": {
+                "type": "string",
+                "operation": "contains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-hitl-has-email",
+      "name": "Notify Requester (HITL Outcome)",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        4740,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "fromEmail": "compliance@example.com",
+        "toEmail": "={{ $json.requester_email }}",
+        "subject": "=[{{ $json.decision }}] Final Review: {{ $json.resolved_name || $json.supplier_input }}",
+        "emailFormat": "html",
+        "html": "=<p>Compliance review is complete for <b>{{ $json.resolved_name || $json.supplier_input }}</b> (Audit ID: <code>{{ $json.audit_id }}</code>).</p><p><b>Final Decision:</b> {{ $json.decision }}<br><b>Reviewed By:</b> {{ $json.reviewed_by }}<br><b>Timestamp (UTC):</b> {{ $json.audited_at_utc }}</p>"
+      },
+      "id": "node-hitl-email",
+      "name": "Email Requester (HITL Final)",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        4940,
+        360
+      ]
+    }
+  ],
+  "connections": {
+    "Supplier Onboarding Form": {
+      "main": [
+        [
+          {
+            "node": "Normalize Form Submission",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Form Submission": {
+      "main": [
+        [
+          {
+            "node": "Append Form Supplier to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append Form Supplier to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Validate & Classify Supplier Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly Compliance Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read Suppliers from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Audit Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Suppliers from Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Suppliers from Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Validate & Classify Supplier Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Classify Supplier Rows": {
+      "main": [
+        [
+          {
+            "node": "Split Valid vs Incomplete Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Valid vs Incomplete Rows": {
+      "main": [
+        [
+          {
+            "node": "Deduplicate & Chunk Batches (50/req)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Incomplete Rows to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Deduplicate & Chunk Batches (50/req)": {
+      "main": [
+        [
+          {
+            "node": "Run ComplyEU 360° Batch Audit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run ComplyEU 360° Batch Audit": {
+      "main": [
+        [
+          {
+            "node": "Enrich Policy Tier & Format Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format API Error Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format API Error Record": {
+      "main": [
+        [
+          {
+            "node": "Log Error to Audit_Errors Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Error to Audit_Errors Sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert Ops on API Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Policy Tier & Format Row": {
+      "main": [
+        [
+          {
+            "node": "Update Supplier Status in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Supplier Status in Sheet": {
+      "main": [
+        [
+          {
+            "node": "Append Immutable Audit Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Route by Policy Decision",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Compile Executive Compliance KPIs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Policy Decision": {
+      "main": [
+        [
+          {
+            "node": "Draft Legal Hold Memo (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Draft Review Brief (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Has Requester Email?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Legal Hold": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft Legal Hold Memo (AI)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Legal Hold Memo (AI)": {
+      "main": [
+        [
+          {
+            "node": "Post Legal Hold to Slack",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email Legal Hold Dossier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Review Brief": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Draft Review Brief (AI)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Review Brief (AI)": {
+      "main": [
+        [
+          {
+            "node": "Request Compliance Officer Approval (HITL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Compliance Officer Approval (HITL)": {
+      "main": [
+        [
+          {
+            "node": "Check HITL Approval Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check HITL Approval Decision": {
+      "main": [
+        [
+          {
+            "node": "Apply HUMAN_APPROVED Decision",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Apply HUMAN_REJECTED Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply HUMAN_APPROVED Decision": {
+      "main": [
+        [
+          {
+            "node": "Write HITL Decision to Suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apply HUMAN_REJECTED Decision": {
+      "main": [
+        [
+          {
+            "node": "Write HITL Decision to Suppliers",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write HITL Decision to Suppliers": {
+      "main": [
+        [
+          {
+            "node": "Log HITL Decision to Audit_Log",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Notify Requester (HITL Outcome)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify Requester (HITL Outcome)": {
+      "main": [
+        [
+          {
+            "node": "Email Requester (HITL Final)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Has Requester Email?": {
+      "main": [
+        [
+          {
+            "node": "Email Requester (Auto-Approved)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Compile Executive Compliance KPIs": {
+      "main": [
+        [
+          {
+            "node": "Send Executive Compliance Digest",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

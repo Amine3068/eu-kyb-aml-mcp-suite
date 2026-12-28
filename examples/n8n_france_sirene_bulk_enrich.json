@@ -1,9 +1,9 @@
 {
-  "name": "Enterprise French SIRENE, BODACC & E-Invoicing 2027 Enrichment (Form + Sheets + Slack)",
+  "name": "AI French SIRENE, BODACC & E-Invoicing 2027 Credit Risk Pipeline with Slack HITL",
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nThis workflow enriches and monitors **French companies** via **INSEE SIRENE**, **DILA BODACC** solvency, and **2026/2027 E-Invoicing Readiness** using the **ComplyEU France KYB Apify Actor** (`comply-eu/france-company-kyb-mcp`). It supports both an ad-hoc **Intake Form** and a weekly Monday 06:30 Google Sheets batch, validates SIREN/SIRET/VAT/name formats (logging bad rows to `Incomplete_Companies`), chunks deduplicated queues into 100-company calls with retry and error logging (`KYB_Errors`), classifies `CREDIT_BLOCK` and mandatory e-invoicing waves (`EINVOICE_WAVE_1` vs `WAVE_2`), writes updates to `French_Companies` and `KYB_Audit_Log`, alerts Slack + email on insolvency, and delivers an HTML credit KPI digest.\n\n### Setup\n1. Create a Google Sheet with tabs: `French_Companies`, `Incomplete_Companies`, `KYB_Errors`, and `KYB_Audit_Log`. Headers for `French_Companies`: `company_input`, `credit_limit_eur`, `account_manager_email`, `siren`, `siret_siege`, `tva_intracom`, `legal_name`, `status`, `company_size_category`, `naf_code`, `city`, `latest_revenue_eur`, `e_invoicing_phase`, `e_invoicing_wave`, `solvency_risk`, `credit_tier`, `enriched_at_utc`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU France KYB Bulk**, add **Header Auth** (`Authorization: Bearer <token>`).\n4. Connect **SMTP** and **Slack OAuth2**, then replace `@example.com` and `YOUR_CREDIT_SLACK_CHANNEL_ID`.\n\n### Customization\nAdjust credit-tier thresholds inside **Compute Credit & E-Invoicing Readiness Tier**, set `includeBodacc: false` for SIRENE-only runs, or change the Monday 06:30 cron.",
+        "content": "### How it works\nThis workflow enriches and monitors **French companies** via **INSEE SIRENE**, **DILA BODACC** solvency, and **2026/2027 E-Invoicing Readiness** using the **ComplyEU France KYB Apify Actor** (`comply-eu/france-company-kyb-mcp`). It supports both an ad-hoc **Intake Form** and a weekly Monday 06:30 Google Sheets batch, validates SIREN/SIRET/VAT/name formats (logging bad rows to `Incomplete_Companies`), chunks deduplicated queues into 100-company calls with retry and error logging (`KYB_Errors`), classifies `CREDIT_BLOCK` and mandatory e-invoicing waves (`EINVOICE_WAVE_1` vs `WAVE_2`), writes updates to `French_Companies` and `KYB_Audit_Log`, alerts Slack + email on insolvency, and delivers an HTML credit KPI digest.\n\n### Setup\n1. Import `examples/complyeu_france_kyb_workbook.xlsx` (tabs + live `KPI_Dashboard` + 3 test rows) into Google Sheets. Headers for `French_Companies`: `company_input`, `credit_limit_eur`, `account_manager_email`, `siren`, `siret_siege`, `tva_intracom`, `legal_name`, `status`, `company_size_category`, `naf_code`, `city`, `latest_revenue_eur`, `e_invoicing_phase`, `e_invoicing_wave`, `solvency_risk`, `credit_tier`, `enriched_at_utc`.\n2. Replace `YOUR_GOOGLE_SHEET_ID` in all Google Sheets nodes and connect **Google Sheets OAuth2**.\n3. In **Run ComplyEU France KYB Bulk**, add **Header Auth** (`Authorization: Bearer <token>`).\n4. Connect **SMTP** and **Slack OAuth2**, then replace `@example.com` and `YOUR_CREDIT_SLACK_CHANNEL_ID`.\n\n### Customization\nAdjust credit-tier thresholds inside **Compute Credit & E-Invoicing Readiness Tier**, set `includeBodacc: false` for SIRENE-only runs, or change the Monday 06:30 cron.",
         "height": 620,
         "width": 500
       },
@@ -750,6 +750,233 @@
         3260,
         410
       ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Assess credit risk strictly from verified French registry facts:\nLegal Name: {{ $json.legal_name }} (SIREN: {{ $json.siren }})\nStatus: {{ $json.status }} | BODACC Risk: {{ $json.solvency_risk }}\nCredit Tier: {{ $json.credit_tier }} | Requested Limit EUR: {{ $json.credit_limit_eur }}\nE-Invoicing Wave: {{ $json.e_invoicing_wave }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a French B2B credit controller. Produce strict JSON credit memos and 2026/2027 e-invoicing readiness steps."
+        }
+      },
+      "id": "node-frcr-agent",
+      "name": "AI Credit Risk Analyst Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        3260,
+        610
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "node-frcr-lm",
+      "name": "OpenAI Chat Model — Credit",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        3180,
+        780
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"credit_memo\": {\n      \"type\": \"string\"\n    },\n    \"recommended_payment_terms\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"PREPAID_ONLY\",\n        \"NET_15\",\n        \"NET_30\",\n        \"NET_60\"\n      ]\n    },\n    \"e_invoicing_action_plan\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"credit_memo\",\n    \"recommended_payment_terms\",\n    \"e_invoicing_action_plan\"\n  ]\n}",
+        "autoFix": true
+      },
+      "id": "node-frcr-parser",
+      "name": "Structured Parser — Credit",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        3380,
+        780
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_CREDIT_SLACK_CHANNEL_ID"
+        },
+        "message": "=:bank: *Credit Override Decision* — {{ $('Route Credit & Insolvency Risk').item.json.legal_name }} (`{{ $('Route Credit & Insolvency Risk').item.json.siren }}`)\nAI Terms: *{{ $json.output.recommended_payment_terms }}* | Wave: `{{ $('Route Credit & Insolvency Risk').item.json.e_invoicing_wave }}`\n{{ $json.output.credit_memo }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "approval",
+            "approveLabel": "Approve Terms",
+            "disapproveLabel": "Block Credit"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 48,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "node-frcr-hitl",
+      "name": "Request Credit Limit Decision (Slack HITL)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        3600,
+        610
+      ],
+      "webhookId": "complyeu-france-credit-hitl"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ Boolean($json.data && $json.data.approved === true) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-frcr-if",
+      "name": "Check Credit Override",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3820,
+        610
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fc-1",
+              "name": "siren",
+              "value": "={{ $('Route Credit & Insolvency Risk').item.json.siren }}",
+              "type": "string"
+            },
+            {
+              "id": "fc-2",
+              "name": "credit_decision",
+              "value": "TERMS_APPROVED",
+              "type": "string"
+            },
+            {
+              "id": "fc-3",
+              "name": "reviewed_by",
+              "value": "Credit Controller (Slack HITL)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-frcr-app",
+      "name": "Mark TERMS_APPROVED",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4020,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "fb-1",
+              "name": "siren",
+              "value": "={{ $('Route Credit & Insolvency Risk').item.json.siren }}",
+              "type": "string"
+            },
+            {
+              "id": "fb-2",
+              "name": "credit_decision",
+              "value": "CREDIT_BLOCKED",
+              "type": "string"
+            },
+            {
+              "id": "fb-3",
+              "name": "reviewed_by",
+              "value": "Credit Controller (Slack HITL)",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-frcr-blk",
+      "name": "Mark CREDIT_BLOCKED",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        4020,
+        680
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "French_Companies"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "matchingColumns": [
+            "siren"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "node-frcr-upd",
+      "name": "Write Credit Decision to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        4220,
+        610
+      ]
     }
   ],
   "connections": {
@@ -944,11 +1171,21 @@
             "node": "Email Credit Risk Team (HTML)",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "AI Credit Risk Analyst Agent",
+            "type": "main",
+            "index": 0
           }
         ],
         [
           {
             "node": "Notify Account Manager",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "AI Credit Risk Analyst Agent",
             "type": "main",
             "index": 0
           }
@@ -961,6 +1198,90 @@
           {
             "node": "Send Weekly French KYB Digest",
             "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Credit Risk Analyst Agent": {
+      "main": [
+        [
+          {
+            "node": "Request Credit Limit Decision (Slack HITL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request Credit Limit Decision (Slack HITL)": {
+      "main": [
+        [
+          {
+            "node": "Check Credit Override",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Credit Override": {
+      "main": [
+        [
+          {
+            "node": "Mark TERMS_APPROVED",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark CREDIT_BLOCKED",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark TERMS_APPROVED": {
+      "main": [
+        [
+          {
+            "node": "Write Credit Decision to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark CREDIT_BLOCKED": {
+      "main": [
+        [
+          {
+            "node": "Write Credit Decision to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Credit": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Credit Risk Analyst Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Parser — Credit": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Credit Risk Analyst Agent",
+            "type": "ai_outputParser",
             "index": 0
           }
         ]

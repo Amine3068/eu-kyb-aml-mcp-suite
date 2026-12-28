@@ -118,7 +118,7 @@ eu-kyb-aml-mcp
 
 Exposes **5 native read-only MCP tools** (`verb_noun` naming, full Pydantic `Field` constraints + `examples`, `ToolAnnotations`): **`audit_eu_supplier_360`**, `lookup_france_company_kyb`, `verify_eu_vat_peppol_lei`, `screen_aml_sanctions`, and **`search_eu_public_tenders`**.
 
-### Option D — Python Pipeline & 3 Ready-to-Import n8n Batch Workflows
+### Option D — Python Pipeline, 5 Top-Tier n8n AI+HITL Workflows & 3 Starter Workbooks
 
 ```bash
 pip install apify-client
@@ -127,10 +127,12 @@ python examples/kyb_aml_pipeline.py --company "Qonto" --vat "FR10819489626"
 python examples/kyb_aml_pipeline.py --dry-run
 ```
 
-Ready-to-import **Enterprise v2 n8n workflows** (dual `Form Trigger` + `Schedule` intake, identifier validation & `Incomplete_Rows`, 30-day TTL / chunking, `retryOnFail` + `onError` error logging & ops alerts, immutable `Audit_Log`, Slack + HTML KPI digest):
-1. [`examples/n8n_eu_kyb_aml_workflow.json`](examples/n8n_eu_kyb_aml_workflow.json) — **32 nodes** (`25` functional + `7` sticky notes) — Enterprise EU Supplier 360° KYB, Peppol & 4-List AML Audit
-2. [`examples/n8n_eu_tenders_daily_monitor.json`](examples/n8n_eu_tenders_daily_monitor.json) — **28 nodes** (`21` functional + `7` sticky notes) — Daily EU TED / France BOAMP / UK Public Tenders Monitor with `fit_score`
-3. [`examples/n8n_france_sirene_bulk_enrich.json`](examples/n8n_france_sirene_bulk_enrich.json) — **30 nodes** (`23` functional + `7` sticky notes) — Bulk French SIRENE, BODACC & E-Invoicing 2026/2027 Wave Enrichment
+Ready-to-import **Top-Tier n8n AI + Human-in-the-Loop Workflows** (dual `Form Trigger` + `Schedule`, validation & `Incomplete_Rows`, 30-day TTL / chunking, `3x` retries + `onError` ops alerts, **LangChain AI Agents + Structured Output Parsers (`gpt-4o-mini`)**, **Slack `sendAndWait` HITL Approve/Reject**, immutable `Audit_Log`, HTML KPI digest) + **1-click multi-tab Excel/Google Sheets starter workbooks**:
+1. [`examples/n8n_v3_hybrid_ai_agent_kyb_hitl.json`](examples/n8n_v3_hybrid_ai_agent_kyb_hitl.json) — **46 nodes** (`38` functional + `8` sticky) — **Hybrid Multi-Registry Flagship:** Free Gov APIs (`SIRENE` + `GLEIF`) + `ComplyEU 360°` + `2` AI Agents + Structured Output + Slack HITL · Workbook: [`complyeu_suppliers_workbook.xlsx`](examples/complyeu_suppliers_workbook.xlsx)
+2. [`examples/n8n_ai_eu_kyb_hitl_approval_workflow.json`](examples/n8n_ai_eu_kyb_hitl_approval_workflow.json) — **44 nodes** (`36` functional + `8` sticky) — EU Supplier KYB & AML Onboarding with OpenAI Memos & Slack HITL (n8n Creator `#26799`) · Workbook: [`complyeu_suppliers_workbook.xlsx`](examples/complyeu_suppliers_workbook.xlsx)
+3. [`examples/n8n_eu_tenders_daily_monitor.json`](examples/n8n_eu_tenders_daily_monitor.json) — **36 nodes** (`29` functional + `7` sticky) — AI Bid Qualification Agent + EU TED / France BOAMP / UK Public Tenders + Slack HITL Bid/No-Bid · Workbook: [`complyeu_tenders_workbook.xlsx`](examples/complyeu_tenders_workbook.xlsx)
+4. [`examples/n8n_france_sirene_bulk_enrich.json`](examples/n8n_france_sirene_bulk_enrich.json) — **38 nodes** (`31` functional + `7` sticky) — AI Credit Risk Analyst + French SIRENE, BODACC & E-Invoicing 2026/2027 Waves + Slack HITL Override · Workbook: [`complyeu_france_kyb_workbook.xlsx`](examples/complyeu_france_kyb_workbook.xlsx)
+5. [`examples/n8n_eu_kyb_aml_workflow.json`](examples/n8n_eu_kyb_aml_workflow.json) — **32 nodes** (`25` functional + `7` sticky) — Deterministic-only version (zero OpenAI key required)
 
 ---
 
