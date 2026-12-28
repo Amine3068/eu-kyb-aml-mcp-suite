@@ -3,21 +3,28 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>EU KYB, Peppol E-Invoicing &amp; 4-List AML Sanctions MCP Suite | ComplyEU</title>
-  <meta name="description" content="HTTP-only EU KYB (France SIRENE & BODACC), EU-27 VIES VAT + OpenPeppol + GLEIF LEI, and 4-list live AML sanctions screening (US OFAC, EU FSF, UN SC & 2026 UK FCDO) for AI agents (MCP), Docker, n8n & Python." />
+  <title>ComplyEU v0.5.0 — EU KYB, Peppol, 4-List AML &amp; Public Tenders MCP Suite</title>
+  <meta name="description" content="HTTP-only EU KYB (France SIRENE & BODACC), EU-27+XI VIES VAT + OpenPeppol + GLEIF LEI, 4-list live AML sanctions screening (US OFAC, EU FSF, UN SC & 2026 UK FCDO), and EU/FR/UK public tenders for AI agents (MCP), Docker, n8n & Python." />
   <link rel="canonical" href="https://amine3068.github.io/eu-kyb-aml-mcp-suite/" />
-  <meta property="og:title" content="EU KYB, Peppol E-Invoicing &amp; 4-List AML Sanctions MCP Suite" />
-  <meta property="og:description" content="4 production HTTP-only MCP tools (incl. Flagship 360° Supplier Audit) backed by official US, EU, UN, UK FCDO 2026 & French registries. <2KB JSON, $0.015 all-in-one check." />
+  <meta property="og:title" content="ComplyEU v0.5.0 — EU KYB, Peppol, 4-List AML &amp; Public Tenders MCP Suite" />
+  <meta property="og:description" content="5 production HTTP-only MCP tools, 5 published Apify SEO tasks, 5 n8n AI+HITL workflows, and 3 live-KPI starter workbooks. Zero API keys, $0.014 full 3-layer check." />
   <meta property="og:url" content="https://amine3068.github.io/eu-kyb-aml-mcp-suite/" />
   <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://amine3068.github.io/eu-kyb-aml-mcp-suite/assets/complyeu_og_banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ComplyEU v0.5.0 — EU KYB, Peppol, AML &amp; Public Tenders MCP Suite" />
+  <meta name="twitter:description" content="5 MCP tools backed by 8 official US, EU, UN, 2026 UK FCDO & French registries. Ready for Claude, Cursor, VS Code, Windsurf, Docker & n8n." />
+  <meta name="twitter:image" content="https://amine3068.github.io/eu-kyb-aml-mcp-suite/assets/complyeu_og_banner.png" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "EU KYB, Peppol E-Invoicing & 4-List AML Sanctions MCP Suite",
+    "name": "ComplyEU — EU KYB, Peppol, 4-List AML & Public Tenders MCP Suite",
     "applicationCategory": "BusinessApplication",
     "operatingSystem": "Cross-platform",
-    "softwareVersion": "0.4.0",
+    "softwareVersion": "0.5.0",
     "url": "https://amine3068.github.io/eu-kyb-aml-mcp-suite/",
     "offers": {
       "@type": "Offer",
@@ -33,282 +40,574 @@
   </script>
   <style>
     :root {
-      --bg: #0b1220;
-      --bg-card: #111b2e;
-      --bg-code: #080d17;
-      --border: #1e2d4a;
-      --text: #e2e8f0;
+      --bg: #050a16;
+      --bg-elev: #091224;
+      --bg-card: #0e182d;
+      --bg-code: #040812;
+      --border: #1b2a47;
+      --border-strong: #2b426b;
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
       --muted: #94a3b8;
       --blue: #38bdf8;
       --emerald: #10b981;
-      --amber: #f97316;
-      --gold: #f59e0b;
+      --amber: #f59e0b;
+      --orange: #f97316;
+      --violet: #a78bfa;
+      --radius-lg: 18px;
+      --radius-md: 12px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
     body {
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
-      background: radial-gradient(circle at 15% 0%, #162442 0%, var(--bg) 45%);
+      overflow-x: hidden;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(960px 520px at 12% -6%, rgba(14, 165, 233, 0.16), transparent 64%),
+        radial-gradient(780px 440px at 90% 4%, rgba(16, 185, 129, 0.12), transparent 60%),
+        var(--bg);
       color: var(--text);
-      line-height: 1.6;
-      padding-bottom: 64px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 56px;
     }
     a { color: var(--blue); text-decoration: none; }
     a:hover { text-decoration: underline; }
-    .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+    img { max-width: 100%; display: block; }
+    button { font-family: inherit; }
+    .container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 22px; }
+
+    /* Sticky Glass Header */
+    .nav-shell {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(5, 10, 22, 0.8);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(27, 42, 71, 0.85);
+    }
     header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 20px 0; border-bottom: 1px solid var(--border); flex-wrap: wrap; gap: 12px;
+      height: 68px; gap: 14px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: 0.04em; color: #fff; }
-    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 12px var(--emerald); }
-    nav { display: flex; gap: 16px; font-size: 0.92rem; color: var(--muted); flex-wrap: wrap; }
-    nav a { color: var(--muted); }
-    nav a:hover { color: #fff; text-decoration: none; }
-    .hero { padding: 52px 0 32px; text-align: center; }
+    .brand {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 800; font-size: 0.98rem; letter-spacing: 0.01em; color: #fff; flex-shrink: 0;
+    }
+    .brand-dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--emerald); box-shadow: 0 0 12px var(--emerald);
+    }
+    .brand-ver {
+      font-size: 0.7rem; font-weight: 700; color: var(--blue);
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    nav { display: flex; gap: 18px; font-size: 0.88rem; font-weight: 600; color: var(--muted); flex-wrap: wrap; }
+    nav a { color: var(--text-soft); transition: color 0.15s; }
+    nav a:hover { color: var(--blue); text-decoration: none; }
+
+    /* Split Hero */
+    .hero {
+      padding: 46px 0 28px;
+      display: grid;
+      grid-template-columns: 1.08fr 1fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .hero > *, .showcase-card > *, .pg-shell > *, .calc-grid > *, .cards > * { min-width: 0; }
     .pill {
-      display: inline-block; padding: 5px 14px; border-radius: 999px; font-size: 0.8rem;
-      border: 1px solid rgba(56,189,248,0.35); background: rgba(56,189,248,0.1); color: var(--blue);
-      margin-bottom: 16px; font-weight: 600;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 0.74rem; font-weight: 800;
+      letter-spacing: 0.06em; text-transform: uppercase;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(8, 47, 73, 0.65); color: var(--blue);
+      margin-bottom: 16px;
     }
-    .badges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-    .badges img { height: 22px; border-radius: 4px; }
+    .pill::before {
+      content: ""; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--emerald); box-shadow: 0 0 8px var(--emerald);
+    }
+    .badges { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 18px; }
+    .badges img { height: 21px; border-radius: 4px; }
     h1 {
-      font-size: clamp(2rem, 4.2vw, 3.05rem); line-height: 1.15; font-weight: 800;
-      letter-spacing: -0.025em; margin-bottom: 16px; color: #fff;
+      font-size: clamp(1.95rem, 3.6vw, 2.95rem); line-height: 1.12; font-weight: 850;
+      letter-spacing: -0.025em; margin-bottom: 15px; color: #fff;
     }
-    .hero p { max-width: 740px; margin: 0 auto 26px; color: var(--muted); font-size: 1.07rem; }
-    .cta-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    h1 span { color: var(--blue); }
+    .hero-copy p { color: var(--text-soft); font-size: 1.02rem; max-width: 560px; margin-bottom: 24px; }
+    .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
     .btn {
-      display: inline-flex; align-items: center; gap: 8px; padding: 12px 22px;
-      border-radius: 10px; font-weight: 600; font-size: 0.95rem; transition: transform 0.12s, opacity 0.12s;
-      cursor: pointer; border: 1px solid transparent;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 21px; border-radius: 11px; font-weight: 700; font-size: 0.92rem;
+      transition: transform 0.14s ease, filter 0.14s ease, border-color 0.14s ease;
+      cursor: pointer; border: 1px solid transparent; white-space: nowrap;
     }
-    .btn:hover { transform: translateY(-1px); text-decoration: none; opacity: 0.95; }
-    .btn-primary { background: linear-gradient(135deg, #2563eb, #0ea5e9); color: #fff; }
-    .btn-secondary { background: var(--bg-card); color: var(--text); border-color: var(--border); }
+    .btn:hover { transform: translateY(-1px); text-decoration: none; filter: brightness(1.07); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8); color: #04111f;
+      box-shadow: 0 10px 26px -10px rgba(56, 189, 248, 0.45);
+    }
+    .btn-secondary { background: rgba(14, 24, 45, 0.9); color: #fff; border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--blue); }
+    .btn-emerald { background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.4); }
+    .btn-sm { padding: 8px 13px; font-size: 0.82rem; border-radius: 9px; }
+
+    /* Hero 3D Frame */
+    .hero-visual-card {
+      background: linear-gradient(180deg, #0f1b33, #091224);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: 0 26px 64px -26px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(56, 189, 248, 0.1);
+    }
+    .win-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; background: rgba(4, 8, 18, 0.82);
+      border-bottom: 1px solid var(--border); font-size: 0.76rem; color: var(--muted); font-weight: 600;
+    }
+    .win-dots { display: flex; gap: 6px; }
+    .win-dots span { width: 9px; height: 9px; border-radius: 50%; background: #334155; }
+    .win-dots span:nth-child(1) { background: #ef4444; }
+    .win-dots span:nth-child(2) { background: #f59e0b; }
+    .win-dots span:nth-child(3) { background: #10b981; }
+    .hero-visual-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .hero-visual-foot {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 11px 14px; border-top: 1px solid var(--border); background: rgba(6, 12, 24, 0.88);
+    }
+    .v-chip {
+      font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .v-chip.gold { background: rgba(245, 158, 11, 0.12); color: #fcd34d; border-color: rgba(245, 158, 11, 0.32); }
+    .v-chip.blue { background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.3); }
+
+    /* 4-Metric Glowing KPI Strip */
     .metrics {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px; margin: 34px 0 46px;
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 14px; margin: 22px 0 58px;
     }
     .metric {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; text-align: center;
-    }
-    .metric strong { display: block; font-size: 1.55rem; color: #fff; font-weight: 800; }
-    .metric span { font-size: 0.85rem; color: var(--muted); }
-    section { margin: 52px 0; }
-    h2 { font-size: 1.65rem; color: #fff; margin-bottom: 8px; letter-spacing: -0.015em; }
-    .section-sub { color: var(--muted); margin-bottom: 22px; font-size: 0.97rem; }
-    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-    .card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 24px; display: flex; flex-direction: column; justify-content: space-between;
       position: relative; overflow: hidden;
+      background: linear-gradient(180deg, rgba(16, 28, 52, 0.92), rgba(9, 18, 36, 0.96));
+      border: 1px solid var(--border); border-radius: 15px; padding: 19px 16px; text-align: center;
+      transition: border-color 0.2s, transform 0.2s;
     }
+    .metric::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.75), rgba(16, 185, 129, 0.7), transparent);
+    }
+    .metric:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .m-ico {
+      width: 34px; height: 34px; margin: 0 auto 9px; border-radius: 10px;
+      display: grid; place-items: center;
+      background: rgba(56, 189, 248, 0.11); border: 1px solid rgba(56, 189, 248, 0.28); color: var(--blue);
+    }
+    .m-ico.green { background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.3); color: var(--emerald); }
+    .m-ico.amber { background: rgba(245, 158, 11, 0.12); border-color: rgba(245, 158, 11, 0.32); color: var(--amber); }
+    .m-ico svg { width: 17px; height: 17px; }
+    .metric strong { display: block; font-size: 1.55rem; color: #fff; font-weight: 850; letter-spacing: -0.02em; }
+    .metric span { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+
+    /* Sections */
+    section { margin: 58px 0; scroll-margin-top: 84px; }
+    .sec-kicker {
+      display: inline-block; font-size: 0.73rem; font-weight: 800; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 6px;
+    }
+    h2 { font-size: clamp(1.5rem, 2.7vw, 2.05rem); color: #fff; margin-bottom: 8px; letter-spacing: -0.02em; }
+    .section-sub { color: var(--muted); margin-bottom: 22px; font-size: 0.96rem; max-width: 780px; }
+
+    /* 3D Showcase Card */
+    .showcase-card {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: center;
+      background: linear-gradient(135deg, rgba(12, 22, 42, 0.96), rgba(6, 12, 24, 0.98));
+      border: 1px solid var(--border-strong); border-radius: var(--radius-lg);
+      padding: 18px; margin-bottom: 26px;
+      box-shadow: 0 24px 56px -26px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+    .showcase-media {
+      border-radius: 13px; overflow: hidden; border: 1px solid rgba(56, 189, 248, 0.25);
+      background: #060d1b;
+    }
+    .showcase-media img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+    .showcase-copy { padding: 4px 8px; }
+    .showcase-badge {
+      display: inline-block; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #fcd34d; background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+    }
+    .showcase-copy h3 { font-size: 1.32rem; color: #fff; margin-bottom: 8px; line-height: 1.25; }
+    .showcase-copy p { font-size: 0.9rem; color: var(--muted); margin-bottom: 14px; }
+    .showcase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; list-style: none; }
+    .showcase-grid li {
+      display: flex; align-items: center; gap: 7px; font-size: 0.81rem; font-weight: 600; color: var(--text-soft);
+      background: rgba(14, 24, 45, 0.8); border: 1px solid rgba(43, 66, 107, 0.6);
+      border-radius: 9px; padding: 8px 10px;
+    }
+    .showcase-grid li svg { width: 14px; height: 14px; color: var(--emerald); flex-shrink: 0; }
+
+    /* Actor Cards */
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; }
+    .card {
+      background: linear-gradient(180deg, rgba(16, 28, 52, 0.92), rgba(11, 19, 36, 0.98));
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 23px; display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
     .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
     .card.a1::before { background: linear-gradient(90deg, #2563eb, #38bdf8, #f59e0b); }
     .card.a2::before { background: linear-gradient(90deg, #059669, #34d399); }
     .card.a3::before { background: linear-gradient(90deg, #ea580c, #fb923c); }
-    .card-tag { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
+    .card.a4::before { background: linear-gradient(90deg, #7c3aed, #38bdf8); }
+    .card-tag { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 8px; }
     .a1 .card-tag { color: var(--blue); }
     .a2 .card-tag { color: var(--emerald); }
-    .a3 .card-tag { color: var(--amber); }
-    .card h3 { font-size: 1.2rem; color: #fff; margin-bottom: 10px; }
-    .card p { font-size: 0.92rem; color: var(--muted); margin-bottom: 16px; }
-    .card ul { list-style: none; margin-bottom: 20px; font-size: 0.88rem; color: #cbd5e1; }
+    .a3 .card-tag { color: var(--orange); }
+    .a4 .card-tag { color: var(--violet); }
+    .card h3 { font-size: 1.15rem; color: #fff; margin-bottom: 8px; line-height: 1.28; }
+    .card p { font-size: 0.89rem; color: var(--muted); margin-bottom: 14px; }
+    .card ul { list-style: none; margin-bottom: 18px; font-size: 0.85rem; color: #cbd5e1; }
     .card li { padding: 3px 0; }
-    .card li::before { content: "✓ "; color: var(--emerald); font-weight: 700; }
+    .card li::before { content: "✓ "; color: var(--emerald); font-weight: 800; }
     .card-foot {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      border-top: 1px solid var(--border); padding-top: 14px; font-size: 0.9rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      border-top: 1px solid var(--border); padding-top: 14px;
     }
-    .price { font-weight: 800; color: #fff; }
-    .price small { color: var(--muted); font-weight: 500; }
+    .price { font-weight: 850; color: #fff; font-size: 1.02rem; }
+    .price small { color: var(--muted); font-weight: 500; font-size: 0.8rem; }
+    .card-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Command-Center Playground */
+    .pg-shell {
+      position: relative; overflow: hidden;
+      border: 1px solid var(--border-strong); border-radius: 20px; background: #050a16;
+      box-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.94), 0 0 0 1px rgba(56, 189, 248, 0.08);
+    }
+    .pg-shell::before {
+      content: ""; position: absolute; inset: 0;
+      background:
+        linear-gradient(180deg, rgba(5, 10, 22, 0.6) 0%, rgba(5, 10, 22, 0.78) 55%, rgba(4, 8, 18, 0.92) 100%),
+        url("./assets/complyeu_playground_bg.webp") center right / cover no-repeat;
+      pointer-events: none; z-index: 0;
+    }
+    .pg-shell > * { position: relative; z-index: 1; }
+    .pg-body { padding: 24px; }
+    .pg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .pg-field label { display: block; font-size: 0.78rem; color: var(--text-soft); margin-bottom: 5px; font-weight: 700; }
+    .pg-field select, .pg-field input {
+      width: 100%; background: rgba(4, 8, 18, 0.88); border: 1px solid var(--border-strong);
+      border-radius: 9px; padding: 10px 12px; color: #fff; font-size: 0.88rem; outline: none;
+    }
+    .pg-field select:focus, .pg-field input:focus { border-color: var(--blue); }
+    .pg-status {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem; font-weight: 700; color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 4px 10px; border-radius: 999px;
+    }
+    .pg-status.ok { color: #6ee7b7; background: rgba(16, 185, 129, 0.12); border-color: rgba(16, 185, 129, 0.35); }
     .panel {
       background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
     }
     .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
     .tab {
       background: var(--bg-code); color: var(--muted); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+      padding: 8px 14px; border-radius: 9px; cursor: pointer; font-size: 0.84rem; font-weight: 700;
+      transition: all 0.15s;
     }
-    .tab.active { background: #1d3557; color: #fff; border-color: var(--blue); }
+    .tab:hover { color: #fff; border-color: var(--border-strong); }
+    .tab.active { background: #102a46; color: #fff; border-color: var(--blue); }
     .code-wrap { position: relative; }
+    .term-box {
+      background: rgba(3, 7, 16, 0.92); border: 1px solid rgba(43, 66, 107, 0.7);
+      border-radius: 13px; overflow: hidden;
+    }
+    .term-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 13px; background: rgba(11, 18, 34, 0.9);
+      border-bottom: 1px solid rgba(27, 42, 71, 0.9);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.74rem; color: var(--muted); font-weight: 700;
+    }
+    .term-box .copy-btn { position: static; margin-left: 8px; }
     pre {
       background: var(--bg-code); border: 1px solid var(--border); border-radius: 10px;
-      padding: 18px; overflow-x: auto; font-size: 0.84rem; line-height: 1.5;
+      padding: 16px; overflow-x: auto; font-size: 0.82rem; line-height: 1.54;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; color: #dbeafe;
-      max-height: 400px;
+      max-height: 460px;
     }
+    .term-box pre { border: none; border-radius: 0; background: transparent; }
+    .jk { color: #7dd3fc; }
+    .js { color: #6ee7b7; }
+    .jn { color: #fbbf24; }
+    .jb { color: #c4b5fd; }
     .copy-btn {
-      position: absolute; top: 10px; right: 10px; background: #1e293b; color: #e2e8f0;
-      border: 1px solid var(--border); padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer;
+      position: absolute; top: 9px; right: 10px; background: #172540; color: #e2e8f0;
+      border: 1px solid var(--border-strong); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer;
     }
-    .copy-btn:hover { background: #334155; }
-    .calc-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; align-items: center; }
-    .pg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
-    .pg-field label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
-    .pg-field select, .pg-field input {
-      width: 100%; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px;
-      padding: 10px 12px; color: #fff; font-size: 0.9rem; outline: none;
-    }
-    .pg-field select:focus, .pg-field input:focus { border-color: var(--blue); }
-    @media (max-width: 720px) { .calc-grid { grid-template-columns: 1fr; } }
+    .copy-btn:hover { background: #23375d; }
+
+    /* Calculator */
+    .calc-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: center; }
     input[type="range"] { width: 100%; accent-color: var(--blue); margin: 14px 0; cursor: pointer; }
     .calc-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .calc-box {
-      background: var(--bg-code); border: 1px solid var(--border); border-radius: 10px; padding: 14px;
-    }
+    .calc-box { background: var(--bg-code); border: 1px solid var(--border); border-radius: 11px; padding: 15px; }
     .calc-box label { display: block; font-size: 0.78rem; color: var(--muted); }
-    .calc-box strong { font-size: 1.35rem; color: #fff; }
+    .calc-box strong { font-size: 1.38rem; color: #fff; }
+    .calc-box.save {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(14, 165, 233, 0.08));
+      border-color: rgba(16, 185, 129, 0.42);
+    }
     .calc-box.save strong { color: var(--emerald); }
-    .pg-status { font-size: 0.84rem; color: var(--muted); margin-left: 10px; }
+
     footer {
       margin-top: 64px; padding-top: 24px; border-top: 1px solid var(--border);
       display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-      font-size: 0.85rem; color: var(--muted);
+      font-size: 0.84rem; color: var(--muted);
     }
     .hidden { display: none; }
+
+    @media (max-width: 960px) {
+      .hero { grid-template-columns: 1fr; gap: 26px; padding-top: 32px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); margin-bottom: 42px; }
+      .showcase-card { grid-template-columns: 1fr; }
+      .calc-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .container { padding: 0 16px; }
+      nav { display: none; }
+      .cta-row .btn { width: 100%; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .calc-stats { grid-template-columns: 1fr; }
+      .calc-box.save { grid-column: auto; }
+      .cards { grid-template-columns: 1fr; }
+      .pg-body { padding: 16px; }
+      .panel { padding: 16px; }
+      pre { font-size: 0.76rem; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand"><span class="brand-dot"></span>ComplyEU · EU KYB &amp; AML MCP v0.4.0</div>
-      <nav>
-        <a href="#actors">Actors</a>
-        <a href="#playground">Live Playground</a>
-        <a href="#outputs">Verified Outputs</a>
-        <a href="#calculator">Calculator</a>
-        <a href="#quickstart">Quick Start</a>
-        <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub</a>
-      </nav>
-    </header>
+  <div class="nav-shell">
+    <div class="container">
+      <header>
+        <a class="brand" href="#top" style="text-decoration:none;">
+          <span class="brand-dot"></span>
+          <span>ComplyEU</span>
+          <span class="brand-ver">v0.5.0</span>
+        </a>
+        <nav>
+          <a href="#actors">5 Actors &amp; Tasks</a>
+          <a href="#playground">Playground</a>
+          <a href="#outputs">Verified Outputs</a>
+          <a href="#calculator">Calculator</a>
+          <a href="#quickstart">Quick Start</a>
+          <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub</a>
+        </nav>
+      </header>
+    </div>
+  </div>
 
-    <main>
-      <section class="hero">
-        <span class="pill">v0.4.0 · 4 MCP Tools (incl. 360° Audit) · 4-List AML (UK FCDO 2026) · MCP Registry</span>
+  <main id="top" class="container">
+    <!-- Split Studio Hero -->
+    <section class="hero" style="margin-top:0;">
+      <div class="hero-copy">
+        <span class="pill">v0.5.0 LIVE · 5 MCP Tools · 8 Sovereign Registries</span>
         <div class="badges">
           <img alt="CI" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/ci-and-publish-mcp.yml/badge.svg" />
           <img alt="API Healthcheck" src="https://github.com/Amine3068/eu-kyb-aml-mcp-suite/actions/workflows/api-healthcheck.yml/badge.svg" />
-          <img alt="GHCR OCI" src="https://img.shields.io/badge/GHCR-OCI%20Image-0EA5E9?style=flat-square" />
-          <img alt="MCP Registry" src="https://img.shields.io/badge/MCP-Official%20Registry-8B5CF6?style=flat-square" />
+          <img alt="GHCR OCI" src="https://img.shields.io/badge/GHCR-0.5.0-0EA5E9?style=flat-square" />
+          <img alt="Official MCP Registry" src="https://img.shields.io/badge/MCP-Official%20Registry-8B5CF6?style=flat-square" />
         </div>
-        <h1>EU KYB, Peppol E-Invoicing &amp;<br />4-List AML Sanctions for AI Agents</h1>
-        <p>Four fast, stateless microservices backed directly by official US, EU, UN, UK FCDO (2026), and French government open registries. Zero headless browsers, zero registry API keys, compact &lt;2 KB JSON payloads.</p>
+        <h1>EU KYB, Peppol, <span>4-List AML</span> &amp; Public Tenders for AI Agents</h1>
+        <p>Five stateless, HTTP-only microservices backed directly by official US, EU, UN, <strong>2026 UK FCDO</strong>, UK Contracts Finder, and French government open registries. Zero browser overhead, zero registry API keys, bulk CSV up to 5,000 rows.</p>
         <div class="cta-row">
-          <a class="btn btn-primary" href="https://apify.com/comply-eu" target="_blank" rel="noopener">Explore Suite on Apify Store →</a>
-          <a class="btn btn-secondary" href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub &amp; Docker (MIT)</a>
+          <a class="btn btn-primary" href="https://apify.com/comply-eu" target="_blank" rel="noopener">Explore 5 Actors on Apify →</a>
+          <a class="btn btn-secondary" href="#playground">Try Live Playground ↓</a>
         </div>
-      </section>
-
-      <div class="metrics">
-        <div class="metric"><strong>3–12 s</strong><span>Live Cloud Response</span></div>
-        <div class="metric"><strong>4 / 4 Lists</strong><span>OFAC · EU · UN · UK FCDO</span></div>
-        <div class="metric"><strong>EU-27 + XI</strong><span>VIES, Peppol &amp; LEI Coverage</span></div>
-        <div class="metric"><strong>$0.014</strong><span>Full 3-Layer Supplier Check</span></div>
       </div>
 
-      <section id="actors">
-        <h2>Five B2B &amp; Compliance Actors (1 Flagship 360° + 3 Standalone + Public Tenders)</h2>
-        <p class="section-sub">Use the one-call 360° audit, bulk CSV/Google Sheets endpoints (up to 2,000–5,000 rows), or EU/FR/UK public tender feeds in Claude Desktop, Cursor, Docker, n8n, or Python. Zero actor-start fee.</p>
-        <div class="cards">
-          <article class="card a1">
-            <div>
-              <div class="card-tag">★ Flagship · 360° All-in-One Audit</div>
-              <h3>EU Supplier 360° Audit: KYB, VIES, Peppol &amp; 4-List AML</h3>
-              <p>One MCP tool call (<code>audit_eu_supplier_360</code>) combining all 8 registries plus automatic director AML screening.</p>
-              <ul>
-                <li>France SIRENE + BODACC + E-Invoicing 2027</li>
-                <li>EU-27+XI VIES + OpenPeppol + GLEIF LEI/BIC</li>
-                <li>4-List AML on company + up to 5 directors</li>
-                <li>APPROVED / MANUAL_REVIEW / BLOCKED + 0–100 score</li>
-              </ul>
-            </div>
-            <div class="card-foot">
-              <span class="price">$0.015 <small>/ supplier</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/eu-supplier-kyb-aml-audit-mcp" target="_blank" rel="noopener">Try on Apify →</a>
-            </div>
-          </article>
-
-          <article class="card a1">
-            <div>
-              <div class="card-tag">Step 1 · France KYB &amp; Solvency</div>
-              <h3>France Company KYB, BODACC &amp; E-Invoicing 2027</h3>
-              <p>Direct enrichment from INSEE SIRENE (api.gouv.fr) and DILA BODACC legal notices.</p>
-              <ul>
-                <li>SIREN, SIRET &amp; computed TVA intracom</li>
-                <li>Top 5 directors, size tier &amp; latest revenue</li>
-                <li>BODACC insolvency risk (LOW → CLOSED)</li>
-                <li>Facturation Électronique 2026/2027 phase</li>
-              </ul>
-            </div>
-            <div class="card-foot">
-              <span class="price">$0.005 <small>/ company</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/france-company-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
-            </div>
-          </article>
-
-          <article class="card a2">
-            <div>
-              <div class="card-tag">Step 2 · Pan-European Verification</div>
-              <h3>EU VAT (VIES), Peppol E-Invoicing &amp; GLEIF LEI</h3>
-              <p>Combines 4 official EU &amp; global registries with country-scoped LEI matching.</p>
-              <ul>
-                <li>Live VIES check + official audit proof ID</li>
-                <li>OpenPeppol participant ID &amp; BIS Billing 3.0</li>
-                <li>GLEIF LEI status &amp; SWIFT BIC codes</li>
-                <li>EU-27 2026–2030 compliance verdict</li>
-              </ul>
-            </div>
-            <div class="card-foot">
-              <span class="price">$0.004 <small>/ entity</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/eu-vies-peppol-lei-kyb-mcp" target="_blank" rel="noopener">Try on Apify →</a>
-            </div>
-          </article>
-
-          <article class="card a3">
-            <div>
-              <div class="card-tag">Step 3 · 4-List Global Sanctions</div>
-              <h3>Global AML Sanctions: OFAC, EU, UN &amp; UK FCDO</h3>
-              <p>Real-time batch screening (up to 200 names) using the new 2026 UK FCDO feed.</p>
-              <ul>
-                <li>US OFAC SDN (+ALT) &amp; EU FSF</li>
-                <li>UN Security Council Consolidated List</li>
-                <li>2026 UK FCDO Unified List (stream-parsed)</li>
-                <li>Optional FR DG Trésor + Soundex anti-FP</li>
-              </ul>
-            </div>
-            <div class="card-foot">
-              <span class="price">$0.005 <small>/ entity</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/aml-sanctions-screening-mcp" target="_blank" rel="noopener">Try on Apify →</a>
-            </div>
-          </article>
-
-          <article class="card a2">
-            <div>
-              <div class="card-tag">Step 4 · EU/FR/UK Public Tenders</div>
-              <h3>EU TED v3, France BOAMP &amp; UK Contracts Finder</h3>
-              <p>Unified procurement feed (<code>search_eu_public_tenders</code>) for daily bid alerts &amp; B2B lead discovery.</p>
-              <ul>
-                <li>EU-27+EEA TED v3 API + CPV &amp; country filters</li>
-                <li>France DILA BOAMP (department + French keywords)</li>
-                <li>UK Contracts Finder OCDS (client-side filtering)</li>
-                <li>Open deadline filter · up to 2,000 notices/run</li>
-              </ul>
-            </div>
-            <div class="card-foot">
-              <span class="price">$0.005 <small>/ tender</small></span>
-              <a class="btn btn-secondary" style="padding:8px 14px;font-size:0.85rem" href="https://apify.com/comply-eu/eu-public-tenders-procurement-mcp" target="_blank" rel="noopener">Try on Apify →</a>
-            </div>
-          </article>
+      <div class="hero-visual-card">
+        <div class="win-bar">
+          <div class="win-dots"><span></span><span></span><span></span></div>
+          <span>comply-eu · 8 sovereign registries</span>
         </div>
-      </section>
+        <img src="./assets/complyeu_hero_shield.webp" alt="ComplyEU 3D crystalline compliance shield fed by 5 frosted-glass API modules" />
+        <div class="hero-visual-foot">
+          <span class="v-chip">5/5 Listed &amp; Tasks Live</span>
+          <span class="v-chip gold">UK FCDO 2026</span>
+          <span class="v-chip blue">$0 Start Fee</span>
+        </div>
+      </div>
+    </section>
 
-      <section id="playground">
-        <h2>Interactive Live API Playground</h2>
-        <p class="section-sub">Test any Actor directly from your browser using your own Apify token. Your token stays strictly in browser memory (never stored or sent anywhere except <code>api.apify.com</code>).</p>
-        <div class="panel">
+    <!-- 4-Metric KPI Strip -->
+    <div class="metrics">
+      <div class="metric">
+        <div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <strong>3–12 s</strong><span>Live Cloud Response</span>
+      </div>
+      <div class="metric">
+        <div class="m-ico green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <strong>35,130+</strong><span>4/4 Live Sanctions Entries</span>
+      </div>
+      <div class="metric">
+        <div class="m-ico amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <strong>5,000</strong><span>Max Bulk CSV / Sheets Rows</span>
+      </div>
+      <div class="metric">
+        <div class="m-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+        <strong>$0.014</strong><span>Full 3-Layer Supplier Check</span>
+      </div>
+    </div>
+
+    <!-- Visual Showcase + 5 Actors & Public Tasks -->
+    <section id="actors">
+      <span class="sec-kicker">PRODUCTION SUITE</span>
+      <h2>Five B2B &amp; Compliance Actors with Live Pre-Configured Tasks</h2>
+      <p class="section-sub">Launch any actor standalone, try a 1-click published Apify Task, or orchestrate all five through Claude Desktop, Cursor, VS Code, Windsurf, Docker, or our AI + HITL n8n workflows.</p>
+
+      <div class="showcase-card">
+        <div class="showcase-media">
+          <img src="./assets/complyeu_showcase.webp" alt="3D render of unified EU KYB, Peppol, AML and Public Tenders glass monolith suite" loading="lazy" />
+        </div>
+        <div class="showcase-copy">
+          <span class="showcase-badge">OFFICIAL MCP REGISTRY · 0.5.0</span>
+          <h3>One Unified Suite for KYB, AML &amp; Public Tenders</h3>
+          <p>Built exclusively on official public registers with deterministic JSON schemas, zero subscriptions, and ready-to-import enterprise automation assets.</p>
+          <ul class="showcase-grid">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>5 Published Apify SEO Tasks</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>46-Node n8n Hybrid AI+HITL</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>3 Live-KPI Excel Workbooks</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Glama A · MIT Open-Source</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cards">
+        <article class="card a1">
+          <div>
+            <div class="card-tag">★ Flagship · 360° All-in-One Audit</div>
+            <h3>EU Supplier 360° Audit: KYB, VIES, Peppol &amp; 4-List AML</h3>
+            <p>One MCP call (<code>audit_eu_supplier_360</code>) combining all 8 registries plus automatic director AML screening.</p>
+            <ul>
+              <li>France SIRENE + BODACC + E-Invoicing 2027</li>
+              <li>EU-27+XI VIES + OpenPeppol + GLEIF LEI/BIC</li>
+              <li>4-List AML on company + up to 5 directors</li>
+              <li>APPROVED / MANUAL_REVIEW / BLOCKED + 0–100</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="price">$0.015 <small>/ supplier</small></span>
+            <div class="card-actions">
+              <a class="btn btn-emerald btn-sm" href="https://apify.com/comply-eu/eu-supplier-kyb-aml-audit-mcp/examples/eu-supplier-360deg-onboarding-kyb-peppol-aml-audit" target="_blank" rel="noopener">Live Task ↗</a>
+              <a class="btn btn-secondary btn-sm" href="https://apify.com/comply-eu/eu-supplier-kyb-aml-audit-mcp" target="_blank" rel="noopener">Actor →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card a1">
+          <div>
+            <div class="card-tag">Step 1 · France KYB &amp; Solvency</div>
+            <h3>France Company KYB, BODACC &amp; E-Invoicing 2027</h3>
+            <p>Direct bulk enrichment (up to 5,000 rows) from INSEE SIRENE and DILA BODACC legal notices.</p>
+            <ul>
+              <li>SIREN, SIRET &amp; computed TVA intracom</li>
+              <li>Top 5 directors, size tier &amp; latest revenue</li>
+              <li>BODACC insolvency risk (LOW → CLOSED)</li>
+              <li>Facturation Électronique 2026/2027 wave</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="price">$0.005 <small>/ company</small></span>
+            <div class="card-actions">
+              <a class="btn btn-emerald btn-sm" href="https://apify.com/comply-eu/france-company-kyb-mcp/examples/france-e-invoicing-2026-2027-bodacc-solvency-checker" target="_blank" rel="noopener">Live Task ↗</a>
+              <a class="btn btn-secondary btn-sm" href="https://apify.com/comply-eu/france-company-kyb-mcp" target="_blank" rel="noopener">Actor →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card a2">
+          <div>
+            <div class="card-tag">Step 2 · Pan-European Verification</div>
+            <h3>EU VAT (VIES), Peppol E-Invoicing &amp; GLEIF LEI</h3>
+            <p>Bulk CSV verification (up to 2,000 EU VATs) with country-scoped LEI matching.</p>
+            <ul>
+              <li>Live VIES check + official audit proof ID</li>
+              <li>OpenPeppol participant ID &amp; BIS Billing 3.0</li>
+              <li>GLEIF LEI status &amp; SWIFT BIC codes</li>
+              <li>EU-27 2026–2030 mandate compliance verdict</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="price">$0.004 <small>/ entity</small></span>
+            <div class="card-actions">
+              <a class="btn btn-emerald btn-sm" href="https://apify.com/comply-eu/eu-vies-peppol-lei-kyb-mcp/examples/eu-vat-vies-openpeppol-gleif-lei-batch-checker" target="_blank" rel="noopener">Live Task ↗</a>
+              <a class="btn btn-secondary btn-sm" href="https://apify.com/comply-eu/eu-vies-peppol-lei-kyb-mcp" target="_blank" rel="noopener">Actor →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card a3">
+          <div>
+            <div class="card-tag">Step 3 · 4-List Global Sanctions</div>
+            <h3>Global AML Sanctions: OFAC, EU, UN &amp; UK FCDO</h3>
+            <p>Real-time batch screening (up to 2,000 names) using the unified 2026 UK FCDO feed.</p>
+            <ul>
+              <li>US OFAC SDN (+ALT) &amp; EU FSF</li>
+              <li>UN Security Council Consolidated List</li>
+              <li>2026 UK FCDO Unified List (stream-parsed)</li>
+              <li>Optional FR DG Trésor + Soundex anti-FP</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="price">$0.005 <small>/ entity</small></span>
+            <div class="card-actions">
+              <a class="btn btn-emerald btn-sm" href="https://apify.com/comply-eu/aml-sanctions-screening-mcp/examples/ofac-eu-fsf-un-uk-2026-aml-sanctions-screener" target="_blank" rel="noopener">Live Task ↗</a>
+              <a class="btn btn-secondary btn-sm" href="https://apify.com/comply-eu/aml-sanctions-screening-mcp" target="_blank" rel="noopener">Actor →</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card a4">
+          <div>
+            <div class="card-tag">Step 4 · EU/FR/UK Public Tenders</div>
+            <h3>EU TED v3, France BOAMP &amp; UK Contracts Finder</h3>
+            <p>Unified procurement feed (<code>search_eu_public_tenders</code>) for bid alerts &amp; B2B lead discovery.</p>
+            <ul>
+              <li>EU-27+EEA TED v3 API + CPV &amp; country filters</li>
+              <li>France DILA BOAMP (department + FR keywords)</li>
+              <li>UK Contracts Finder OCDS (client-side filters)</li>
+              <li>Open deadline filter · up to 2,000 notices/run</li>
+            </ul>
+          </div>
+          <div class="card-foot">
+            <span class="price">$0.005 <small>/ tender</small></span>
+            <div class="card-actions">
+              <a class="btn btn-emerald btn-sm" href="https://apify.com/comply-eu/eu-public-tenders-procurement-mcp/examples/eu-france-uk-it-cloud-public-tenders-monitor" target="_blank" rel="noopener">Live Task ↗</a>
+              <a class="btn btn-secondary btn-sm" href="https://apify.com/comply-eu/eu-public-tenders-procurement-mcp" target="_blank" rel="noopener">Actor →</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Command-Center Playground -->
+    <section id="playground">
+      <span class="sec-kicker">COMMAND CENTER</span>
+      <h2>Interactive Live API Playground</h2>
+      <p class="section-sub">Preview realistic sample payloads with zero token, or run any Actor live using your Apify token (memory-only, sent strictly to <code>api.apify.com</code>).</p>
+      <div class="pg-shell">
+        <div class="win-bar">
+          <div class="win-dots"><span></span><span></span><span></span></div>
+          <span>api.apify.com/v2/acts/comply-eu~*</span>
+          <span id="pgStatus" class="pg-status ok">SAMPLE PREVIEW READY</span>
+        </div>
+        <div class="pg-body">
           <div class="pg-grid">
             <div class="pg-field">
               <label for="pgActor">Select Actor</label>
@@ -325,33 +624,43 @@
               <input id="pgQuery" type="text" value="Qonto, BE0202239951, Sberbank" />
             </div>
             <div class="pg-field">
-              <label for="pgToken">Apify API Token (client-side only)</label>
-              <input id="pgToken" type="password" placeholder="apify_api_..." autocomplete="off" />
+              <label for="pgToken">Apify API Token (optional for live run)</label>
+              <input id="pgToken" type="password" placeholder="Leave blank to preview sample..." autocomplete="off" />
             </div>
           </div>
-          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:14px">
-            <button class="btn btn-primary" style="padding:9px 18px;font-size:0.9rem" onclick="runPlayground()">Run Live Check →</button>
-            <span id="pgStatus" class="pg-status">Ready.</span>
+          <div style="display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px;">
+            <button class="btn btn-primary btn-sm" onclick="runPlayground()">Run Live Check →</button>
+            <button class="btn btn-secondary btn-sm" onclick="loadSamplePreview()">Preview Sample (No Token)</button>
           </div>
-          <div class="code-wrap">
-            <button class="copy-btn" onclick="copyPre(this)">Copy</button>
-            <pre id="pgResult">// Live JSON output from api.apify.com will appear here.</pre>
+          <div class="term-box code-wrap">
+            <div class="term-head">
+              <span id="pgEndpointLabel">POST /v2/acts/comply-eu~eu-supplier-kyb-aml-audit-mcp/run-sync-get-dataset-items</span>
+              <span style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                <span style="color:#6ee7b7;">JSON OUTPUT</span>
+                <button class="copy-btn" onclick="copyPre(this)">Copy</button>
+              </span>
+            </div>
+            <pre id="pgResult"></pre>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="outputs">
-        <h2>Verified Live Cloud Outputs</h2>
-        <p class="section-sub">Actual trimmed JSON records captured from Apify Cloud verification runs.</p>
-        <div class="panel">
-          <div class="tabs" role="tablist">
-            <button class="tab active" onclick="showTab('out', 'o1', this)">France KYB (Qonto)</button>
-            <button class="tab" onclick="showTab('out', 'o2', this)">EU VIES + Peppol + LEI (BE &amp; FR)</button>
-            <button class="tab" onclick="showTab('out', 'o3', this)">AML 4-List (Sberbank / Qonto)</button>
-          </div>
-          <div class="code-wrap">
-            <button class="copy-btn" onclick="copyPre(this)">Copy</button>
-            <pre id="o1">{
+    <!-- Verified Live Cloud Outputs -->
+    <section id="outputs">
+      <span class="sec-kicker">VERIFIED TELEMETRY</span>
+      <h2>Verified Live Cloud Outputs</h2>
+      <p class="section-sub">Actual trimmed JSON records captured from Apify Cloud verification runs.</p>
+      <div class="panel">
+        <div class="tabs" role="tablist">
+          <button class="tab active" onclick="showTab('out', 'o1', this)">France KYB (Qonto)</button>
+          <button class="tab" onclick="showTab('out', 'o2', this)">EU VIES + Peppol + LEI</button>
+          <button class="tab" onclick="showTab('out', 'o3', this)">AML 4-List (Sberbank / Qonto)</button>
+          <button class="tab" onclick="showTab('out', 'o4', this)">EU/FR/UK Public Tenders</button>
+        </div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyPre(this)">Copy</button>
+          <pre id="o1">{
   "siren": "819489626",
   "tva_intracom": "FR10819489626",
   "legal_name": "QONTO (QONTO)",
@@ -362,13 +671,9 @@
     "mandatory_reception": true,
     "mandatory_emission_date": "2026-09-01"
   },
-  "bodacc_solvency": {
-    "solvency_risk": "LOW",
-    "notices_fetched": 10,
-    "insolvency_notices_count": 0
-  }
+  "bodacc_solvency": { "solvency_risk": "LOW", "notices_fetched": 10, "insolvency_notices_count": 0 }
 }</pre>
-            <pre id="o2" class="hidden">[
+          <pre id="o2" class="hidden">[
   {
     "vat_number": "BE0202239951",
     "vies": { "is_valid": true, "vies_status": "OK", "company_name": "SA DPU PROXIMUS" },
@@ -380,73 +685,63 @@
     "vat_number": "FR10819489626",
     "vies": { "is_valid": true, "vies_status": "OK", "company_name": "SAS Qonto" },
     "peppol": { "peppol_ready": true, "primary_participant_id": "0225:819489626" },
-    "gleif": { "lei": "969500OQW41JH71ZPA06", "bic_codes": ["QNTOFRP1XXX"] },
-    "e_invoicing_mandate": { "compliance_verdict": "COMPLIANT_PEPPOL_READY" }
+    "gleif": { "lei": "969500OQW41JH71ZPA06", "bic_codes": ["QNTOFRP1XXX"] }
   }
 ]</pre>
-            <pre id="o3" class="hidden">[
-  {
-    "query_name": "Sberbank",
-    "verdict": "HIGH_CONFIDENCE_MATCH",
-    "risk_level": "HIGH",
-    "best_score": 1.0,
-    "lists_checked": ["US_OFAC_SDN", "EU_FSF", "UN_SC", "UK_FCDO"]
-  },
-  {
-    "query_name": "Qonto",
-    "verdict": "CLEAR",
-    "risk_level": "LOW",
-    "best_score": 0.0,
-    "lists_checked": ["US_OFAC_SDN", "EU_FSF", "UN_SC", "UK_FCDO"]
-  }
+          <pre id="o3" class="hidden">[
+  { "query_name": "Sberbank", "verdict": "HIGH_CONFIDENCE_MATCH", "risk_level": "HIGH", "best_score": 1.0, "lists_checked": ["US_OFAC_SDN", "EU_FSF", "UN_SC", "UK_FCDO"] },
+  { "query_name": "Qonto", "verdict": "CLEAR", "risk_level": "LOW", "best_score": 0.0, "lists_checked": ["US_OFAC_SDN", "EU_FSF", "UN_SC", "UK_FCDO"] }
 ]</pre>
-          </div>
+          <pre id="o4" class="hidden">[
+  { "source_portal": "EU_TED", "country_code": "FR", "title": "Services de développement logiciel cloud", "status": "OPEN", "cpv_codes": ["72200000"] },
+  { "source_portal": "FR_BOAMP", "country_code": "FR", "title": "Maintenance applicative et hébergement logiciel", "status": "OPEN" },
+  { "source_portal": "UK_CONTRACTS_FINDER", "country_code": "GB", "title": "Cloud Software Integration Framework", "status": "OPEN" }
+]</pre>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="calculator">
-        <h2>Monthly Cost Savings Calculator</h2>
-        <p class="section-sub">Compare running all 3 compliance checks per supplier ($0.014 base Pay-Per-Event) against a typical $0.80/check legacy enterprise KYB+AML API.</p>
-        <div class="panel calc-grid">
-          <div>
-            <label for="volume" style="color:#fff;font-weight:700">Suppliers / entities checked per month: <span id="volLabel" style="color:var(--blue)">2,000</span></label>
-            <input id="volume" type="range" min="100" max="50000" step="100" value="2000" oninput="updateCalc()" />
-            <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted)">
-              <span>100</span><span>10,000</span><span>25,000</span><span>50,000</span>
-            </div>
-            <p style="margin-top:12px;font-size:0.85rem;color:var(--muted)">Includes France SIRENE/BODACC + EU VIES/Peppol/LEI + 4 live AML lists (OFAC, EU, UN, UK FCDO 2026). Apify Store Gold tier lowers full 3-layer cost to <strong>$0.0098/entity</strong>.</p>
+    <!-- Cost Savings Calculator -->
+    <section id="calculator">
+      <span class="sec-kicker">UNIT ECONOMICS</span>
+      <h2>Monthly Cost Savings Calculator</h2>
+      <p class="section-sub">Compare running all 3 compliance layers per supplier ($0.014 base PPE) against a typical $0.80/check legacy enterprise KYB+AML API.</p>
+      <div class="panel calc-grid">
+        <div>
+          <label for="volume" style="color:#fff;font-weight:700">Suppliers / entities checked per month: <span id="volLabel" style="color:var(--blue)">2,000</span></label>
+          <input id="volume" type="range" min="100" max="50000" step="100" value="2000" oninput="updateCalc()" />
+          <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--muted)">
+            <span>100</span><span>10,000</span><span>25,000</span><span>50,000</span>
           </div>
-          <div class="calc-stats">
-            <div class="calc-box"><label>Legacy KYB API ($0.80)</label><strong id="legacyCost">$1,600</strong></div>
-            <div class="calc-box"><label>ComplyEU Suite ($0.014)</label><strong id="suiteCost">$28.00</strong></div>
-            <div class="calc-box save" style="grid-column:1 / -1"><label>Estimated Monthly Savings</label><strong id="savingsCost">$1,572 / mo (98.3%)</strong></div>
-          </div>
+          <p style="margin-top:12px;font-size:0.85rem;color:var(--muted)">Includes France SIRENE/BODACC + EU VIES/Peppol/LEI + 4 live AML lists (OFAC, EU, UN, UK FCDO 2026). Apify Store Gold tier lowers 3-layer cost to <strong>$0.0098/entity</strong>.</p>
         </div>
-      </section>
+        <div class="calc-stats">
+          <div class="calc-box"><label>Legacy KYB API ($0.80)</label><strong id="legacyCost">$1,600</strong></div>
+          <div class="calc-box"><label>ComplyEU Suite ($0.014)</label><strong id="suiteCost">$28.00</strong></div>
+          <div class="calc-box save"><label>Estimated Monthly Savings</label><strong id="savingsCost">$1,572 / mo (98.3%)</strong></div>
+        </div>
+      </div>
+    </section>
 
-      <section id="quickstart">
-        <h2>Quick Start (Under 2 Minutes)</h2>
-        <p class="section-sub">Plug directly into Claude Desktop, Cursor, Docker (GHCR), Python, cURL, or import our 1-click n8n workflow.</p>
-        <div class="panel">
-          <div class="tabs">
-            <button class="tab active" onclick="showTab('qs', 'q1', this)">Claude / Cursor MCP</button>
-            <button class="tab" onclick="showTab('qs', 'qd', this)">Docker (GHCR OCI)</button>
-            <button class="tab" onclick="showTab('qs', 'q2', this)">Python MCP</button>
-            <button class="tab" onclick="showTab('qs', 'q3', this)">Python SDK</button>
-            <button class="tab" onclick="showTab('qs', 'q4', this)">cURL</button>
-            <button class="tab" onclick="showTab('qs', 'q5', this)">n8n Workflow</button>
-          </div>
-          <div class="code-wrap">
-            <button class="copy-btn" onclick="copyPre(this)">Copy</button>
-            <pre id="q1">{
-  "mcpServers": {
-    "apify": {
-      "command": "npx",
-      "args": ["mcp-remote", "https://mcp.apify.com"]
-    }
-  }
-}</pre>
-            <pre id="qd" class="hidden">{
+    <!-- Multi-Client Quick Start -->
+    <section id="quickstart">
+      <span class="sec-kicker">DEVELOPER INTEGRATION</span>
+      <h2>Quick Start (Under 2 Minutes)</h2>
+      <p class="section-sub">Plug directly into Claude Desktop, Cursor, Windsurf, VS Code, Docker (GHCR 0.5.0), Python, cURL, or our AI + HITL n8n workflows with 1-click Excel workbooks.</p>
+      <div class="panel">
+        <div class="tabs">
+          <button class="tab active" onclick="showTab('qs', 'q1', this)">Cursor / Claude / Windsurf</button>
+          <button class="tab" onclick="showTab('qs', 'qvs', this)">VS Code</button>
+          <button class="tab" onclick="showTab('qs', 'qd', this)">Docker (GHCR 0.5.0)</button>
+          <button class="tab" onclick="showTab('qs', 'q2', this)">Python MCP</button>
+          <button class="tab" onclick="showTab('qs', 'q3', this)">Python SDK</button>
+          <button class="tab" onclick="showTab('qs', 'q5', this)">n8n AI+HITL &amp; XLSX</button>
+        </div>
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyPre(this)">Copy</button>
+          <pre id="q1">// Claude Desktop: claude_desktop_config.json
+// Cursor: .cursor/mcp.json  |  Windsurf: ~/.codeium/windsurf/mcp_config.json
+{
   "mcpServers": {
     "eu-kyb-aml": {
       "command": "docker",
@@ -455,41 +750,76 @@
     }
   }
 }</pre>
-            <pre id="q2" class="hidden">git clone https://github.com/Amine3068/eu-kyb-aml-mcp-suite.git
-cd eu-kyb-aml-mcp-suite
-pip install .
+          <pre id="qvs" class="hidden">// VS Code: .vscode/mcp.json
+{
+  "servers": {
+    "eu-kyb-aml": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "APIFY_TOKEN", "ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.5.0"],
+      "env": { "APIFY_TOKEN": "${input:apify_token}" }
+    }
+  }
+}</pre>
+          <pre id="qd" class="hidden">docker run -i --rm -e APIFY_TOKEN="YOUR_APIFY_TOKEN" \
+  ghcr.io/amine3068/eu-kyb-aml-mcp-suite:0.5.0</pre>
+          <pre id="q2" class="hidden">pip install git+https://github.com/Amine3068/eu-kyb-aml-mcp-suite.git
 export APIFY_TOKEN="YOUR_APIFY_TOKEN"
 eu-kyb-aml-mcp</pre>
-            <pre id="q3" class="hidden">from apify_client import ApifyClient
+          <pre id="q3" class="hidden">from apify_client import ApifyClient
 
 client = ApifyClient("YOUR_APIFY_TOKEN")
-run = client.actor("comply-eu/eu-vies-peppol-lei-kyb-mcp").call(
-    run_input={"vatNumbers": ["BE0202239951", "FR10819489626"], "includePeppol": True, "includeGleifLei": True}
+run = client.actor("comply-eu/eu-supplier-kyb-aml-audit-mcp").call(
+    run_input={"suppliers": ["Qonto", "BE0202239951", "Sberbank"], "screenDirectorsAml": True}
 )
 for item in client.dataset(run["defaultDatasetId"]).iterate_items():
-    print(item["vat_number"], item["peppol"]["primary_participant_id"], item["gleif"]["lei"])</pre>
-            <pre id="q4" class="hidden">curl -X POST "https://api.apify.com/v2/acts/comply-eu~aml-sanctions-screening-mcp/run-sync-get-dataset-items?token=YOUR_APIFY_TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"names":["Sberbank","Qonto","Aerocaribbean Airlines"]}'</pre>
-            <pre id="q5" class="hidden"># 3 ready-to-import n8n batch workflows (Workflows -> Import from File):
-# 1) Weekly 360° Supplier Audit (Google Sheets -> Alerts):
-https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_eu_kyb_aml_workflow.json
-# 2) Daily EU/FR/UK Public Tenders Digest:
+    print(item["input_value"], item["decision"], item["risk_score"])</pre>
+          <pre id="q5" class="hidden"># Top-Tier n8n AI Agent + Structured Output + Slack HITL Workflows:
+# 1) Hybrid v3 Multi-Registry KYB (46 nodes):
+https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_v3_hybrid_ai_agent_kyb_hitl.json
+# 2) EU/FR/UK Public Tenders Bid/No-Bid (36 nodes):
 https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_eu_tenders_daily_monitor.json
-# 3) Bulk French SIRENE + BODACC Enrichment:
-https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_france_sirene_bulk_enrich.json</pre>
-          </div>
+# 3) France SIRENE + E-Invoicing 2027 Credit (38 nodes):
+https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n8n_france_sirene_bulk_enrich.json
+
+# 1-Click Starter Excel Workbooks (5 tabs + live KPI_Dashboard formulas):
+https://github.com/Amine3068/eu-kyb-aml-mcp-suite/raw/main/examples/complyeu_suppliers_workbook.xlsx
+https://github.com/Amine3068/eu-kyb-aml-mcp-suite/raw/main/examples/complyeu_tenders_workbook.xlsx
+https://github.com/Amine3068/eu-kyb-aml-mcp-suite/raw/main/examples/complyeu_france_kyb_workbook.xlsx</pre>
         </div>
-      </section>
-    </main>
+      </div>
+    </section>
 
     <footer>
-      <span>© 2026 ComplyEU · Official registries: INSEE SIRENE, DILA BODACC, EC VIES, OpenPeppol, GLEIF, US OFAC, EU FSF, UN SC, UK FCDO.</span>
-      <span><a href="https://apify.com/comply-eu" target="_blank" rel="noopener">Apify Profile</a> · <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub (MIT)</a></span>
+      <span>© 2026 ComplyEU · Official registries: INSEE SIRENE, DILA BODACC, EC VIES, OpenPeppol, GLEIF, US OFAC, EU FSF, UN SC, UK FCDO 2026, EU TED v3, FR BOAMP, UK CF.</span>
+      <span><a href="https://apify.com/comply-eu" target="_blank" rel="noopener">Apify Profile</a> · <a href="https://glama.ai/mcp/servers/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">Glama</a> · <a href="https://github.com/Amine3068/eu-kyb-aml-mcp-suite" target="_blank" rel="noopener">GitHub (MIT)</a></span>
     </footer>
-  </div>
+  </main>
 
   <script>
+    const SAMPLES = {
+      "comply-eu~eu-supplier-kyb-aml-audit-mcp": [
+        { input_value: "Qonto", resolved_name: "SAS QONTO", country_code: "FR", vat_number: "FR10819489626", decision: "APPROVED", risk_score: 0, peppol_ready: true, aml_verdict: "CLEAR", directors_screened_count: 5 },
+        { input_value: "Sberbank", resolved_name: "SBERBANK", decision: "BLOCKED", risk_score: 95, risk_flags: ["SANCTIONS_COMPANY_HIGH"], aml_verdict: "HIGH_CONFIDENCE_MATCH" }
+      ],
+      "comply-eu~france-company-kyb-mcp": { siren: "819489626", tva_intracom: "FR10819489626", legal_name: "QONTO", status: "ACTIVE", company_size_category: "ETI", bodacc_solvency: { solvency_risk: "LOW" }, e_invoicing_france: { phase: "PHASE_1_MANDATORY_EMISSION_LIVE_2026_09" } },
+      "comply-eu~eu-vies-peppol-lei-kyb-mcp": { vat_number: "BE0202239951", vies: { is_valid: true, company_name: "SA DPU PROXIMUS" }, peppol: { peppol_ready: true, primary_participant_id: "0208:0202239951" }, gleif: { lei: "549300CWRXC5EP004533" } },
+      "comply-eu~aml-sanctions-screening-mcp": { query_name: "Sberbank", verdict: "HIGH_CONFIDENCE_MATCH", risk_level: "HIGH", best_score: 1.0, lists_checked: ["US_OFAC_SDN", "EU_FSF", "UN_SC", "UK_FCDO"] },
+      "comply-eu~eu-public-tenders-procurement-mcp": { source_portal: "EU_TED", country_code: "FR", title: "Cloud Software & Integration Services", status: "OPEN", cpv_codes: ["72200000"] }
+    };
+
+    function highlightJson(obj) {
+      const s = JSON.stringify(obj, null, 2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      return s.replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        (m) => {
+          if (/^"/.test(m)) return /:$/.test(m) ? `<span class="jk">${m}</span>` : `<span class="js">${m}</span>`;
+          if (/true|false|null/.test(m)) return `<span class="jb">${m}</span>`;
+          return `<span class="jn">${m}</span>`;
+        }
+      );
+    }
+
     function showTab(group, id, btn) {
       const panel = btn.closest('.panel');
       panel.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -497,8 +827,10 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
       panel.querySelectorAll('pre').forEach(p => p.classList.add('hidden'));
       document.getElementById(id).classList.remove('hidden');
     }
+
     function copyPre(btn) {
-      const pre = Array.from(btn.parentElement.querySelectorAll('pre')).find(p => !p.classList.contains('hidden'));
+      const wrap = btn.closest('.code-wrap') || btn.parentElement;
+      const pre = Array.from(wrap.querySelectorAll('pre')).find(p => !p.classList.contains('hidden'));
       if (!pre) return;
       navigator.clipboard.writeText(pre.innerText).then(() => {
         const old = btn.innerText;
@@ -506,6 +838,7 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
         setTimeout(() => { btn.innerText = old; }, 1400);
       });
     }
+
     function updateCalc() {
       const vol = Number(document.getElementById('volume').value);
       const legacy = vol * 0.80;
@@ -517,6 +850,16 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
       document.getElementById('suiteCost').innerText = fmt(suite);
       document.getElementById('savingsCost').innerText = fmt(saved) + ' / mo (98.3%)';
     }
+
+    function loadSamplePreview() {
+      const actor = document.getElementById('pgActor').value;
+      document.getElementById('pgEndpointLabel').innerText = `POST /v2/acts/${actor}/run-sync-get-dataset-items`;
+      document.getElementById('pgResult').innerHTML = highlightJson(SAMPLES[actor] || SAMPLES["comply-eu~eu-supplier-kyb-aml-audit-mcp"]);
+      const st = document.getElementById('pgStatus');
+      st.className = 'pg-status ok';
+      st.innerText = 'SAMPLE PREVIEW READY';
+    }
+
     function updatePlaygroundHint() {
       const actor = document.getElementById('pgActor').value;
       const lbl = document.getElementById('pgQueryLabel');
@@ -537,19 +880,24 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
         lbl.innerText = 'Names to Screen (comma-separated)';
         inp.value = 'Sberbank, Qonto';
       }
+      loadSamplePreview();
     }
+
     async function runPlayground() {
       const actor = document.getElementById('pgActor').value;
       const query = document.getElementById('pgQuery').value.trim();
       const token = document.getElementById('pgToken').value.trim();
-      const status = document.getElementById('pgStatus');
+      const st = document.getElementById('pgStatus');
       const out = document.getElementById('pgResult');
       if (!token) {
-        status.innerText = 'Paste your Apify API token first (never leaves your browser except to api.apify.com).';
+        st.className = 'pg-status';
+        st.innerText = 'NO TOKEN — SHOWING SAMPLE';
+        loadSamplePreview();
         return;
       }
       if (!query) {
-        status.innerText = 'Enter a query value first.';
+        st.className = 'pg-status';
+        st.innerText = 'ENTER A QUERY FIRST';
         return;
       }
       let body;
@@ -564,8 +912,9 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
       } else {
         body = { names: query.split(',').map(s => s.trim()).filter(Boolean), entityType: 'all', minMatchScore: 0.82 };
       }
-      status.innerText = 'Running live check on Apify Cloud...';
-      out.innerText = '// Fetching live response...';
+      st.className = 'pg-status';
+      st.innerText = 'RUNNING LIVE ON APIFY...';
+      out.innerText = '// Calling api.apify.com...';
       const t0 = performance.now();
       try {
         const res = await fetch(`https://api.apify.com/v2/acts/${actor}/run-sync-get-dataset-items?token=${encodeURIComponent(token)}`, {
@@ -575,14 +924,18 @@ https://raw.githubusercontent.com/Amine3068/eu-kyb-aml-mcp-suite/main/examples/n
         });
         const dt = ((performance.now() - t0) / 1000).toFixed(1);
         const data = await res.json();
-        out.innerText = JSON.stringify(data, null, 2);
-        status.innerText = res.ok ? `Done in ${dt}s (HTTP ${res.status}).` : `Error HTTP ${res.status}.`;
+        out.innerHTML = highlightJson(data);
+        st.className = res.ok ? 'pg-status ok' : 'pg-status';
+        st.innerText = res.ok ? `DONE IN ${dt}s · HTTP ${res.status}` : `ERROR HTTP ${res.status}`;
       } catch (err) {
-        status.innerText = 'Network error.';
+        st.className = 'pg-status';
+        st.innerText = 'NETWORK ERROR';
         out.innerText = String(err);
       }
     }
+
     updateCalc();
+    loadSamplePreview();
   </script>
 </body>
 </html>
