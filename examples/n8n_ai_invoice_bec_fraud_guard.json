@@ -1,0 +1,1340 @@
+{
+  "name": "Detect PDF Invoice IBAN Fraud & Verify EU Suppliers (4-Tool AI Agent + Notion + Gmail)",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nThis **accounts-payable anti-fraud agent** stops Business Email Compromise (BEC) and fake-IBAN invoice scams across Europe. Incoming PDF invoices trigger **Gmail Trigger**, archive immediately to **Google Drive**, and pass through **Extract from File (PDF)** plus a LangChain **Information Extractor**. Deterministic JavaScript runs an **ISO 13616 IBAN MOD-97** checksum and compares the bank account against your approved **Notion Vendor Master**. Next, a **4-tool AI Fraud & Registry Agent** (`gpt-4o-mini` + **Window Buffer Memory** + **Structured Output Parser**) cross-checks the supplier across **3 free official APIs** (France **INSEE SIRENE**, global **GLEIF LEI**, EU **VIES VAT**) and **ComplyEU 360°** (OpenPeppol, BODACC insolvency, 4-list AML sanctions). Hard guardrails ensure the LLM can never clear an IBAN swap or invalid MOD-97 checksum. Cases log to **Notion AP Ledger**; flagged PDFs quarantine in Drive, generate a **Gmail** supplier callback draft, and pause at a **Slack** CFO payment-release gate (48h timeout). An interactive **Chat Trigger** lets finance controllers audit suppliers on demand, backed by a global **Error Trigger**.\n\n### Setup\n1. Import the Notion Vendor Master starter CSV: https://github.com/Amine3068/eu-kyb-aml-mcp-suite/raw/main/examples/complyeu_notion_vendor_master_starter.csv\n2. Create an AP Fraud Ledger database in Notion and replace `YOUR_NOTION_VENDOR_MASTER_DB_ID` and `YOUR_NOTION_AP_LEDGER_DB_ID`.\n3. Create 3 Google Drive folders (`Intake`, `Approved`, `Quarantine`) and replace `YOUR_DRIVE_*_FOLDER_ID`.\n4. Connect **Gmail OAuth2**, **Google Drive OAuth2**, **Notion API**, **OpenAI API**, **Slack OAuth2** (`YOUR_AP_SLACK_CHANNEL_ID`), and **Header Auth** on the ComplyEU 360 tool.\n\n### Customization\nRaise or lower the `25000` EUR auto-review threshold in **Validate IBAN MOD-97 & Detect BEC Swap**, tweak the Gmail search query, or swap `gpt-4o-mini` for any chat model.",
+        "height": 720,
+        "width": 520
+      },
+      "id": "note-overview",
+      "name": "Overview Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Gmail PDF & Chat Intake\nCaptures unread PDF invoices into Google Drive + text extraction, alongside an interactive Chat copilot.",
+        "height": 580,
+        "width": 820,
+        "color": 7
+      },
+      "id": "note-sec-1",
+      "name": "Section 1: Gmail PDF & Chat Intake",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        40,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Extract PDF & BEC Check\nParses invoice fields, checks Notion Vendor Master, runs ISO 13616 MOD-97 & IBAN-swap detection.",
+        "height": 580,
+        "width": 840,
+        "color": 7
+      },
+      "id": "note-sec-2",
+      "name": "Section 2: Extract PDF & BEC Check",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        900,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Setup Warning\nAttach **Gmail**, **Drive**, **Notion**, **OpenAI**, **Slack**, and **Header Auth** (ComplyEU tool). Replace `YOUR_NOTION_*`, `YOUR_DRIVE_*`, `YOUR_AP_SLACK_CHANNEL_ID`, and `YOUR_OPS_ALERT_EMAIL`.",
+        "height": 160,
+        "width": 540,
+        "color": 3
+      },
+      "id": "note-warn-setup",
+      "name": "Warning: Set Credentials & IDs",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. 4-Tool AI Fraud Agent\n`Tools Agent v2` + buffer memory + JSON parser calling SIRENE, GLEIF, EU VIES, and ComplyEU 360°.",
+        "height": 620,
+        "width": 1060,
+        "color": 7
+      },
+      "id": "note-sec-3",
+      "name": "Section 3: 4-Tool AI Fraud Agent",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1780,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Notion Ledger & Routing\nApplies hard deterministic guardrails, returns chat replies, or logs Gmail cases into Notion AP Ledger.",
+        "height": 580,
+        "width": 780,
+        "color": 7
+      },
+      "id": "note-sec-4",
+      "name": "Section 4: Notion Ledger & Routing",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2880,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Quarantine, Draft & HITL\nFiles clean PDFs or quarantines flagged ones, drafts Gmail callback, and pauses on Slack CFO approval.",
+        "height": 600,
+        "width": 1020,
+        "color": 7
+      },
+      "id": "note-sec-5",
+      "name": "Section 5: Quarantine, Draft & HITL",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3700,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Global Error Handler\nCaptures uncaught runtime failures across all nodes and emails Finance Ops immediately.",
+        "height": 580,
+        "width": 640,
+        "color": 7
+      },
+      "id": "note-sec-6",
+      "name": "Section 6: Global Error Handler",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        4760,
+        20
+      ]
+    },
+    {
+      "parameters": {
+        "filters": {
+          "q": "has:attachment filename:pdf is:unread"
+        },
+        "options": {
+          "downloadAttachments": true,
+          "dataPropertyAttachmentsPrefixName": "attachment_"
+        },
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyX",
+              "unit": "minutes",
+              "value": 5
+            }
+          ]
+        }
+      },
+      "id": "node-gmail-trig",
+      "name": "When PDF Invoice Email Arrives",
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        80,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ Boolean($binary && $binary.attachment_0) }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-pdf",
+      "name": "Check PDF Attachment Present",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        340,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ ($binary.attachment_0 && $binary.attachment_0.fileName) || ('invoice_' + $now.toFormat('yyyyMMdd_HHmmss') + '.pdf') }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_DRIVE_INTAKE_FOLDER_ID"
+        },
+        "inputDataFieldName": "attachment_0",
+        "options": {}
+      },
+      "id": "node-drive-upload",
+      "name": "Archive PDF to Drive Vault",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        600,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "pdf",
+        "binaryPropertyName": "attachment_0",
+        "options": {}
+      },
+      "id": "node-extract-pdf",
+      "name": "Extract Text from Invoice PDF",
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        600,
+        270
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "node-chat-trig",
+      "name": "Finance Controller Chat Copilot",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        80,
+        440
+      ],
+      "webhookId": "complyeu-ap-copilot-chat"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nc-1",
+              "name": "source_channel",
+              "value": "chat",
+              "type": "string"
+            },
+            {
+              "id": "nc-2",
+              "name": "session_key",
+              "value": "={{ $json.sessionId || 'chat-ap-audit' }}",
+              "type": "string"
+            },
+            {
+              "id": "nc-3",
+              "name": "audit_prompt",
+              "value": "={{ $json.chatInput || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "nc-4",
+              "name": "vendor_name",
+              "value": "On-Demand Audit",
+              "type": "string"
+            },
+            {
+              "id": "nc-5",
+              "name": "invoice_number",
+              "value": "CHAT-QUERY",
+              "type": "string"
+            },
+            {
+              "id": "nc-6",
+              "name": "iban",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "nc-7",
+              "name": "vat_number",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "nc-8",
+              "name": "gross_amount",
+              "value": 0,
+              "type": "number"
+            },
+            {
+              "id": "nc-9",
+              "name": "currency",
+              "value": "EUR",
+              "type": "string"
+            },
+            {
+              "id": "nc-10",
+              "name": "deterministic_flag",
+              "value": "CHAT_ON_DEMAND",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-norm-chat",
+      "name": "Normalize Chat Audit Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        340,
+        440
+      ]
+    },
+    {
+      "parameters": {
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemPromptTemplate": "You are an expert European accounts-payable auditor. Extract supplier, VAT, SIREN, invoice number, dates, IBAN, BIC, and total gross amount verbatim. Never invent missing fields: return empty string or 0."
+        },
+        "attributes": {
+          "attributes": [
+            {
+              "name": "vendor_name",
+              "type": "string",
+              "description": "Supplier/seller legal company name as printed on the invoice"
+            },
+            {
+              "name": "vat_number",
+              "type": "string",
+              "description": "Supplier EU VAT number including 2-letter country prefix (e.g. FR03819489626, DE123456789)"
+            },
+            {
+              "name": "siren",
+              "type": "string",
+              "description": "French 9-digit SIREN if present"
+            },
+            {
+              "name": "invoice_number",
+              "type": "string",
+              "description": "Exact invoice reference number"
+            },
+            {
+              "name": "invoice_date",
+              "type": "string",
+              "description": "Issue date in YYYY-MM-DD format"
+            },
+            {
+              "name": "due_date",
+              "type": "string",
+              "description": "Payment due date in YYYY-MM-DD format"
+            },
+            {
+              "name": "iban",
+              "type": "string",
+              "description": "Beneficiary IBAN printed on the invoice"
+            },
+            {
+              "name": "bic",
+              "type": "string",
+              "description": "Beneficiary BIC/SWIFT code if printed"
+            },
+            {
+              "name": "gross_amount",
+              "type": "number",
+              "description": "Total amount payable including VAT as a plain number"
+            },
+            {
+              "name": "currency",
+              "type": "string",
+              "description": "3-letter ISO currency code (e.g. EUR, GBP)"
+            }
+          ]
+        }
+      },
+      "id": "node-info-ext",
+      "name": "Extract Structured Invoice Fields",
+      "type": "@n8n/n8n-nodes-langchain.informationExtractor",
+      "typeVersion": 1,
+      "position": [
+        960,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0
+        }
+      },
+      "id": "node-lm-ext",
+      "name": "OpenAI Chat Model — Extractor",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        960,
+        350
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "returnAll": true,
+        "databaseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_NOTION_VENDOR_MASTER_DB_ID"
+        },
+        "options": {}
+      },
+      "id": "node-notion-vendors",
+      "name": "Read Approved Vendor Master (Notion)",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "alwaysOutputData": true,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        1240,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const mod97Valid = (ibanRaw) => {\n  const iban = String(ibanRaw || '').replace(/[\\s.-]+/g, '').toUpperCase();\n  if (!/^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$/.test(iban)) return false;\n  const rearranged = iban.slice(4) + iban.slice(0, 4);\n  const numeric = rearranged.replace(/[A-Z]/g, (c) => String(c.charCodeAt(0) - 55));\n  let rem = 0;\n  for (let i = 0; i < numeric.length; i += 7) {\n    rem = Number(String(rem) + numeric.slice(i, i + 7)) % 97;\n  }\n  return rem === 1;\n};\n\nconst readNotionProp = (page, key) => {\n  if (!page || typeof page !== 'object') return '';\n  if (page[key] !== undefined && page[key] !== null && typeof page[key] !== 'object') return String(page[key]).trim();\n  const prop = page.properties && page.properties[key];\n  if (!prop) return '';\n  if (Array.isArray(prop.title)) return prop.title.map(t => t.plain_text || '').join('').trim();\n  if (Array.isArray(prop.rich_text)) return prop.rich_text.map(t => t.plain_text || '').join('').trim();\n  if (prop.select && prop.select.name) return String(prop.select.name).trim();\n  if (typeof prop.number === 'number') return String(prop.number);\n  return '';\n};\n\nconst norm = (v) => String(v || '').replace(/[\\s.-]+/g, '').toUpperCase();\nconst vendors = $input.all().map(i => i.json || {}).filter(v => Object.keys(v).length > 0);\n\nlet extractedItems = [];\ntry { extractedItems = $('Extract Structured Invoice Fields').all(); } catch (_) {}\nif (!extractedItems.length) extractedItems = [{ json: {} }];\n\nlet driveFileId = '';\ntry { driveFileId = String(($('Archive PDF to Drive Vault').first().json || {}).id || ''); } catch (_) {}\n\nlet gmailMeta = {};\ntry { gmailMeta = $('When PDF Invoice Email Arrives').first().json || {}; } catch (_) {}\nconst headers = gmailMeta.headers || {};\nconst senderEmail = String(headers.from || gmailMeta.from?.value?.[0]?.address || gmailMeta.from || '').trim();\nconst emailSubject = String(headers.subject || gmailMeta.subject || 'Invoice Verification').trim();\nconst gmailMessageId = String(gmailMeta.id || '');\nconst gmailThreadId = String(gmailMeta.threadId || '');\n\nconst out = [];\nfor (const item of extractedItems) {\n  const inv = (item.json && item.json.output) ? item.json.output : (item.json || {});\n  const vendorName = String(inv.vendor_name || '').trim();\n  const vatNumber = norm(inv.vat_number);\n  const siren = norm(inv.siren).replace(/^FR[A-Z0-9]{2}/, '');\n  const invoiceNumber = String(inv.invoice_number || '').trim();\n  const iban = norm(inv.iban);\n  const bic = norm(inv.bic);\n  const grossAmount = Number(inv.gross_amount || 0) || 0;\n  const currency = String(inv.currency || 'EUR').trim().toUpperCase();\n\n  const ibanPresent = iban.length > 0;\n  const ibanValid = ibanPresent ? mod97Valid(iban) : false;\n  const vatFormatValid = /^[A-Z]{2}[A-Z0-9]{8,12}$/.test(vatNumber);\n  const highValueReview = grossAmount >= 25000;\n\n  let matchedVendor = null;\n  for (const v of vendors) {\n    const vVat = norm(readNotionProp(v, 'VAT Number') || readNotionProp(v, 'vat_number'));\n    const vSiren = norm(readNotionProp(v, 'SIREN') || readNotionProp(v, 'siren'));\n    const vName = (readNotionProp(v, 'Vendor Name') || readNotionProp(v, 'Name') || readNotionProp(v, 'vendor_name')).toLowerCase();\n    if ((vatNumber && vVat && vatNumber === vVat) || (siren && vSiren && siren === vSiren) || (vendorName && vName && (vName.includes(vendorName.toLowerCase()) || vendorName.toLowerCase().includes(vName)))) {\n      matchedVendor = v;\n      break;\n    }\n  }\n\n  const approvedIban = matchedVendor ? norm(readNotionProp(matchedVendor, 'Approved IBAN') || readNotionProp(matchedVendor, 'approved_iban')) : '';\n  const vendorKnown = Boolean(matchedVendor);\n  const becIbanMismatch = Boolean(vendorKnown && approvedIban && ibanPresent && iban !== approvedIban);\n\n  let deterministicFlag = 'CLEAR_PRECHECK';\n  if (becIbanMismatch) deterministicFlag = 'BEC_IBAN_MISMATCH';\n  else if (ibanPresent && !ibanValid) deterministicFlag = 'INVALID_IBAN_MOD97';\n  else if (!vendorKnown) deterministicFlag = 'NEW_UNVERIFIED_VENDOR';\n  else if (highValueReview) deterministicFlag = 'HIGH_VALUE_THRESHOLD';\n\n  const auditPrompt = [\n    'Audit this incoming European supplier invoice for BEC/IBAN fraud and legal compliance.',\n    `Vendor: ${vendorName || 'UNKNOWN'} | VAT: ${vatNumber || 'MISSING'} (formatValid=${vatFormatValid}) | SIREN: ${siren || 'MISSING'}`,\n    `Invoice: ${invoiceNumber || 'MISSING'} | Date: ${inv.invoice_date || 'N/A'} | Due: ${inv.due_date || 'N/A'} | Amount: ${grossAmount} ${currency}`,\n    `Invoice IBAN: ${iban || 'MISSING'} (MOD97=${ibanValid}) | BIC: ${bic || 'N/A'}`,\n    `Notion Vendor Master Match: ${vendorKnown ? 'YES' : 'NO'} | Approved IBAN: ${approvedIban || 'NONE'} | BEC_IBAN_MISMATCH: ${becIbanMismatch}`,\n    `Deterministic Pre-Check Flag: ${deterministicFlag}`,\n    'Call the appropriate official registry tools (INSEE SIRENE for French entities, GLEIF LEI for global entity identity, EU VIES for EU VAT validation, and ComplyEU 360 for OpenPeppol, BODACC insolvency, and 4-list AML sanctions).',\n    'Never downgrade BEC_IBAN_MISMATCH or INVALID_IBAN_MOD97 below FRAUD_HOLD.'\n  ].join('\\n');\n\n  out.push({\n    json: {\n      source_channel: 'gmail',\n      session_key: `inv-${(invoiceNumber || siren || vendorName || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)}`,\n      vendor_name: vendorName || 'Unknown Vendor',\n      vat_number: vatNumber,\n      siren,\n      invoice_number: invoiceNumber || 'UNSPECIFIED',\n      invoice_date: String(inv.invoice_date || ''),\n      due_date: String(inv.due_date || ''),\n      iban,\n      bic,\n      approved_iban: approvedIban,\n      iban_present: ibanPresent,\n      iban_mod97_valid: ibanValid,\n      vat_format_valid: vatFormatValid,\n      vendor_known: vendorKnown,\n      bec_iban_mismatch: becIbanMismatch,\n      high_value_review: highValueReview,\n      gross_amount: grossAmount,\n      currency,\n      deterministic_flag: deterministicFlag,\n      drive_file_id: driveFileId,\n      gmail_message_id: gmailMessageId,\n      gmail_thread_id: gmailThreadId,\n      sender_email: senderEmail,\n      email_subject: emailSubject,\n      audit_prompt: auditPrompt\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "node-bec-check",
+      "name": "Validate IBAN MOD-97 & Detect BEC Swap",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1500,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.audit_prompt }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a senior European AP fraud investigator and KYB/AML specialist. Use your 4 live registry tools to verify the supplier: INSEE SIRENE for French companies, GLEIF LEI for global legal entity identity, EU VIES for EU VAT validation, and ComplyEU 360 for OpenPeppol e-invoicing, BODACC insolvency, and 4-list AML sanctions (OFAC, EU FSF, UN SC, UK FCDO). Output strict JSON matching the schema. Never clear a BEC_IBAN_MISMATCH or invalid MOD-97 IBAN."
+        }
+      },
+      "id": "node-fraud-agent",
+      "name": "AI Invoice Fraud & EU Registry Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2200,
+        130
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "temperature": 0.1
+        }
+      },
+      "id": "node-lm-agent",
+      "name": "OpenAI Chat Model — Fraud Agent",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1840,
+        330
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10,
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.session_key || 'ap-default' }}"
+      },
+      "id": "node-memory",
+      "name": "Audit Session Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2080,
+        330
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"risk_verdict\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"CLEAR\",\n        \"MANUAL_REVIEW\",\n        \"FRAUD_HOLD\"\n      ]\n    },\n    \"fraud_score_0_100\": {\n      \"type\": \"number\"\n    },\n    \"iban_bec_assessment\": {\n      \"type\": \"string\"\n    },\n    \"registry_findings\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"recommended_action\": {\n      \"type\": \"string\"\n    },\n    \"supplier_callback_email_html\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"risk_verdict\",\n    \"fraud_score_0_100\",\n    \"iban_bec_assessment\",\n    \"registry_findings\",\n    \"recommended_action\",\n    \"supplier_callback_email_html\"\n  ]\n}",
+        "autoFix": true
+      },
+      "id": "node-parser",
+      "name": "Structured Fraud Verdict Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        2560,
+        330
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://recherche-entreprises.api.gouv.fr/search?q={{ encodeURIComponent($fromAI('query', 'French company legal name or 9-digit SIREN', 'string')) }}&per_page=3",
+        "descriptionType": "manual",
+        "toolDescription": "Free official French government INSEE SIRENE lookup. Returns legal name, SIREN, active/closed status, registered address, and directors.",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "node-tool-sirene",
+      "name": "Tool: France INSEE SIRENE (Free)",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.gleif.org/api/v1/lei-records?filter[fulltext]={{ encodeURIComponent($fromAI('company_name', 'Legal entity name to check in GLEIF LEI database', 'string')) }}&page[size]=3",
+        "descriptionType": "manual",
+        "toolDescription": "Free official Global Legal Entity Identifier Foundation (GLEIF) registry lookup for cross-border corporate identity verification.",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "node-tool-gleif",
+      "name": "Tool: Global GLEIF LEI (Free)",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2080,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number",
+        "descriptionType": "manual",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ countryCode: $fromAI('country_code', '2-letter EU country code e.g. FR, DE, BE', 'string'), vatNumber: $fromAI('vat_number_without_prefix', 'EU VAT digits without the 2-letter country prefix', 'string') }) }}",
+        "toolDescription": "Free official European Commission VIES REST API to verify whether an EU VAT number is currently valid and registered.",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "node-tool-vies",
+      "name": "Tool: EU Commission VIES VAT (Free)",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2320,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.apify.com/v2/acts/comply-eu~eu-supplier-kyb-aml-audit-mcp/run-sync-get-dataset-items",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "descriptionType": "manual",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "Accept",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ companyName: $fromAI('company_name', 'Supplier legal name', 'string'), vatNumber: $fromAI('vat_number', 'EU VAT number if known, else empty string', 'string'), countryCode: $fromAI('country_code', '2-letter ISO country code e.g. FR, DE, BE', 'string') }) }}",
+        "toolDescription": "ComplyEU 360 audit tool on Apify. Checks OpenPeppol e-invoicing readiness, DILA BODACC insolvency notices, and 4-list AML sanctions (US OFAC, EU FSF, UN SC, 2026 UK FCDO).",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "id": "node-tool-complyeu",
+      "name": "Tool: ComplyEU 360 Peppol & AML",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        2560,
+        490
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const results = $input.all();\nlet gmailCtx = null;\ntry {\n  if ($('Validate IBAN MOD-97 & Detect BEC Swap').isExecuted) {\n    gmailCtx = $('Validate IBAN MOD-97 & Detect BEC Swap').first().json || null;\n  }\n} catch (_) {}\n\nlet chatCtx = null;\ntry {\n  if ($('Normalize Chat Audit Request').isExecuted) {\n    chatCtx = $('Normalize Chat Audit Request').first().json || null;\n  }\n} catch (_) {}\n\nconst ctx = gmailCtx || chatCtx || { source_channel: 'chat', vendor_name: 'On-Demand Query', invoice_number: 'CHAT-QUERY', gross_amount: 0, currency: 'EUR' };\nconst isGmail = ctx.source_channel === 'gmail';\n\nconst out = [];\nfor (const item of results) {\n  const ai = (item.json && item.json.output && typeof item.json.output === 'object') ? item.json.output : (item.json || {});\n  let verdict = String(ai.risk_verdict || 'MANUAL_REVIEW').toUpperCase();\n  if (!['CLEAR', 'MANUAL_REVIEW', 'FRAUD_HOLD'].includes(verdict)) verdict = 'MANUAL_REVIEW';\n  let score = Number(ai.fraud_score_0_100);\n  if (!Number.isFinite(score)) score = verdict === 'FRAUD_HOLD' ? 90 : (verdict === 'MANUAL_REVIEW' ? 55 : 10);\n  score = Math.max(0, Math.min(100, Math.round(score)));\n\n  const guardrails = [];\n  if (isGmail && ctx.bec_iban_mismatch) {\n    verdict = 'FRAUD_HOLD';\n    score = Math.max(score, 95);\n    guardrails.push('BEC_IBAN_MISMATCH_HARD_HOLD');\n  }\n  if (isGmail && ctx.iban_present && !ctx.iban_mod97_valid) {\n    verdict = 'FRAUD_HOLD';\n    score = Math.max(score, 90);\n    guardrails.push('INVALID_IBAN_MOD97_HARD_HOLD');\n  }\n  if (isGmail && ctx.high_value_review && verdict === 'CLEAR') {\n    verdict = 'MANUAL_REVIEW';\n    score = Math.max(score, 50);\n    guardrails.push('HIGH_VALUE_25K_ESCALATION');\n  }\n\n  const findings = Array.isArray(ai.registry_findings) ? ai.registry_findings : [];\n  const findingsText = findings.join(' | ');\n  const assessment = String(ai.iban_bec_assessment || 'Automated deterministic and registry check completed.');\n  const recAction = String(ai.recommended_action || (verdict === 'CLEAR' ? 'Approve for payment batch.' : 'Hold payment and verify bank details by verified phone callback.'));\n  const fallbackDraft = `<p>Hello,</p><p>Before releasing payment for invoice <b>${ctx.invoice_number}</b>, our treasury control team requires an independent out-of-band confirmation of the beneficiary bank details (${ctx.iban || 'IBAN on file'}).</p><p>Please reply with the authorized contact number listed in our master contract.</p><p>Best regards,<br>Accounts Payable Security</p>`;\n  const draftHtml = String(ai.supplier_callback_email_html || fallbackDraft);\n\n  const chatReply = [\n    `**Verdict:** ${verdict} (Fraud Score: ${score}/100)`,\n    guardrails.length ? `**Hard Guardrails:** ${guardrails.join(', ')}` : '',\n    `**IBAN / BEC Check:** ${assessment}`,\n    findings.length ? `**Registry Findings:**\\n- ${findings.join('\\n- ')}` : '',\n    `**Recommended Action:** ${recAction}`\n  ].filter(Boolean).join('\\n\\n');\n\n  out.push({\n    json: {\n      source_channel: ctx.source_channel,\n      vendor_name: ctx.vendor_name || 'Unknown Vendor',\n      invoice_number: ctx.invoice_number || 'UNSPECIFIED',\n      iban: ctx.iban || '',\n      approved_iban: ctx.approved_iban || '',\n      vat_number: ctx.vat_number || '',\n      gross_amount: Number(ctx.gross_amount || 0),\n      currency: ctx.currency || 'EUR',\n      deterministic_flag: ctx.deterministic_flag || 'UNKNOWN',\n      guardrails_triggered: guardrails.join(', '),\n      final_verdict: verdict,\n      fraud_score_0_100: score,\n      iban_bec_assessment: assessment,\n      registry_findings_text: findingsText,\n      recommended_action: recAction,\n      supplier_callback_email_html: draftHtml,\n      drive_file_id: ctx.drive_file_id || '',\n      gmail_message_id: ctx.gmail_message_id || '',\n      gmail_thread_id: ctx.gmail_thread_id || '',\n      sender_email: ctx.sender_email || '',\n      email_subject: ctx.email_subject || '',\n      audited_at_utc: new Date().toISOString(),\n      chat_reply: chatReply\n    }\n  });\n}\nreturn out;"
+      },
+      "id": "node-merge-verdict",
+      "name": "Merge Deterministic & AI Verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2940,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ $json.source_channel }}",
+              "rightValue": "gmail",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "node-if-gmail",
+      "name": "Is Gmail Invoice Pipeline?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        3180,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "create",
+        "databaseId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_NOTION_AP_LEDGER_DB_ID"
+        },
+        "title": "={{ '[' + $json.final_verdict + '] ' + $json.vendor_name + ' — ' + $json.invoice_number }}",
+        "simple": false,
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Verdict|select",
+              "type": "select",
+              "selectValue": "={{ $json.final_verdict }}"
+            },
+            {
+              "key": "Fraud Score|number",
+              "type": "number",
+              "numberValue": "={{ $json.fraud_score_0_100 }}"
+            },
+            {
+              "key": "IBAN|rich_text",
+              "type": "rich_text",
+              "textContent": "={{ $json.iban }}"
+            },
+            {
+              "key": "Amount EUR|number",
+              "type": "number",
+              "numberValue": "={{ $json.gross_amount }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-notion-log",
+      "name": "Log Case to Notion AP Ledger",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        3420,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cr-1",
+              "name": "output",
+              "value": "={{ $json.chat_reply }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-chat-reply",
+      "name": "Format Chat Copilot Response",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        3420,
+        410
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.final_verdict }}",
+                    "rightValue": "CLEAR",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "CLEAR"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.final_verdict }}",
+                    "rightValue": "FRAUD_HOLD",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  },
+                  {
+                    "leftValue": "={{ $json.final_verdict }}",
+                    "rightValue": "MANUAL_REVIEW",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "or"
+              },
+              "renameOutput": true,
+              "outputKey": "FRAUD_OR_REVIEW"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-route-verdict",
+      "name": "Route by Final Fraud Verdict",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3740,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Merge Deterministic & AI Verdict').item.json.drive_file_id }}"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_DRIVE_APPROVED_FOLDER_ID"
+        }
+      },
+      "id": "node-drive-approved",
+      "name": "Move PDF to Approved Folder (Drive)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        4000,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "markAsRead",
+        "messageId": "={{ $('Merge Deterministic & AI Verdict').item.json.gmail_message_id }}"
+      },
+      "id": "node-gmail-read",
+      "name": "Mark Invoice Email Read (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4260,
+        110
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Merge Deterministic & AI Verdict').item.json.drive_file_id }}"
+        },
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_DRIVE_QUARANTINE_FOLDER_ID"
+        }
+      },
+      "id": "node-drive-quarantine",
+      "name": "Move PDF to Quarantine Folder (Drive)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        4000,
+        280
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "=Action Required: Bank Details Verification — Invoice {{ $('Merge Deterministic & AI Verdict').item.json.invoice_number }}",
+        "message": "={{ $('Merge Deterministic & AI Verdict').item.json.supplier_callback_email_html }}",
+        "emailType": "html",
+        "options": {
+          "sendTo": "={{ $('Merge Deterministic & AI Verdict').item.json.sender_email }}",
+          "threadId": "={{ $('Merge Deterministic & AI Verdict').item.json.gmail_thread_id }}"
+        }
+      },
+      "id": "node-gmail-draft",
+      "name": "Create Supplier Callback Draft (Gmail)",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        4000,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_AP_SLACK_CHANNEL_ID"
+        },
+        "message": "=:rotating_light: *AP Invoice {{ $('Merge Deterministic & AI Verdict').item.json.final_verdict }}* (Score {{ $('Merge Deterministic & AI Verdict').item.json.fraud_score_0_100 }}/100)\nVendor: *{{ $('Merge Deterministic & AI Verdict').item.json.vendor_name }}* | Invoice: `{{ $('Merge Deterministic & AI Verdict').item.json.invoice_number }}`\nAmount: *{{ $('Merge Deterministic & AI Verdict').item.json.gross_amount }} {{ $('Merge Deterministic & AI Verdict').item.json.currency }}* | IBAN: `{{ $('Merge Deterministic & AI Verdict').item.json.iban || 'MISSING' }}`\n{{ $('Merge Deterministic & AI Verdict').item.json.iban_bec_assessment }}\nAction: {{ $('Merge Deterministic & AI Verdict').item.json.recommended_action }}",
+        "responseType": "approval",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "approval",
+            "approveLabel": "Release Payment",
+            "disapproveLabel": "Confirm Fraud Hold"
+          }
+        },
+        "options": {
+          "limitWaitTime": {
+            "values": {
+              "limitType": "afterTimeInterval",
+              "resumeAmount": 48,
+              "resumeUnit": "hours"
+            }
+          }
+        }
+      },
+      "id": "node-slack-hitl",
+      "name": "Request CFO Payment Release (Slack HITL)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.2,
+      "position": [
+        4260,
+        280
+      ],
+      "webhookId": "complyeu-ap-fraud-hitl"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "update",
+        "pageId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Log Case to Notion AP Ledger').item.json.id }}"
+        },
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "HITL Decision|select",
+              "type": "select",
+              "selectValue": "={{ Boolean($json.data && $json.data.approved === true) ? 'PAYMENT_RELEASED' : 'FRAUD_HOLD_CONFIRMED' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "node-notion-upd",
+      "name": "Update Notion AP Verdict After HITL",
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        4500,
+        280
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "node-err-trig",
+      "name": "Global Workflow Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        4820,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_OPS_ALERT_EMAIL",
+        "subject": "=[OPS ALERT] AP Invoice Fraud Guard Error — {{ $json.execution && $json.execution.error && $json.execution.error.node ? $json.execution.error.node.name : 'Workflow' }}",
+        "emailType": "text",
+        "message": "=AP Invoice IBAN Fraud Guard hit a runtime error.\n\nNode: {{ $json.execution && $json.execution.error && $json.execution.error.node ? $json.execution.error.node.name : 'Unknown' }}\nError: {{ $json.execution && $json.execution.error ? $json.execution.error.message : 'Unknown error' }}\nTimestamp: {{ $now.toISO() }}",
+        "options": {}
+      },
+      "id": "node-err-mail",
+      "name": "Alert Finance Ops on Runtime Error",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        5100,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "When PDF Invoice Email Arrives": {
+      "main": [
+        [
+          {
+            "node": "Check PDF Attachment Present",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check PDF Attachment Present": {
+      "main": [
+        [
+          {
+            "node": "Archive PDF to Drive Vault",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Extract Text from Invoice PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Extract Text from Invoice PDF": {
+      "main": [
+        [
+          {
+            "node": "Extract Structured Invoice Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Extractor": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Extract Structured Invoice Fields",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Structured Invoice Fields": {
+      "main": [
+        [
+          {
+            "node": "Read Approved Vendor Master (Notion)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Approved Vendor Master (Notion)": {
+      "main": [
+        [
+          {
+            "node": "Validate IBAN MOD-97 & Detect BEC Swap",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate IBAN MOD-97 & Detect BEC Swap": {
+      "main": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Finance Controller Chat Copilot": {
+      "main": [
+        [
+          {
+            "node": "Normalize Chat Audit Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Chat Audit Request": {
+      "main": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model — Fraud Agent": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Audit Session Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Fraud Verdict Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: France INSEE SIRENE (Free)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: Global GLEIF LEI (Free)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: EU Commission VIES VAT (Free)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tool: ComplyEU 360 Peppol & AML": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Invoice Fraud & EU Registry Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Invoice Fraud & EU Registry Agent": {
+      "main": [
+        [
+          {
+            "node": "Merge Deterministic & AI Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Deterministic & AI Verdict": {
+      "main": [
+        [
+          {
+            "node": "Is Gmail Invoice Pipeline?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Gmail Invoice Pipeline?": {
+      "main": [
+        [
+          {
+            "node": "Log Case to Notion AP Ledger",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format Chat Copilot Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Case to Notion AP Ledger": {
+      "main": [
+        [
+          {
+            "node": "Route by Final Fraud Verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Final Fraud Verdict": {
+      "main": [
+        [
+          {
+            "node": "Move PDF to Approved Folder (Drive)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Move PDF to Quarantine Folder (Drive)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Supplier Callback Draft (Gmail)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Request CFO Payment Release (Slack HITL)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move PDF to Approved Folder (Drive)": {
+      "main": [
+        [
+          {
+            "node": "Mark Invoice Email Read (Gmail)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Request CFO Payment Release (Slack HITL)": {
+      "main": [
+        [
+          {
+            "node": "Update Notion AP Verdict After HITL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Global Workflow Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Alert Finance Ops on Runtime Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
